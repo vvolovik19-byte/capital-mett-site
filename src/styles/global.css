@@ -119,7 +119,6 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 /* Первый экран */
 .hero { position: relative; isolation: isolate; background: var(--graphite); color: var(--white); overflow: hidden; }
 .hero__media { position: absolute; inset: 0; z-index: -1; }
-.hero__media video { width: 100%; height: 100%; object-fit: cover; }
 .hero__media::after {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(90deg, rgba(28, 31, 34, 0.94) 0%, rgba(28, 31, 34, 0.7) 55%, rgba(28, 31, 34, 0.35) 100%);
@@ -138,7 +137,6 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 .hero__title-rest { font: 400 clamp(1rem, 2.3vw, 1.75rem)/1.25 var(--font-head); letter-spacing: -0.01em; color: rgba(255, 255, 255, 0.86); max-width: 30ch; text-wrap: balance; }
 .hero__lead { margin-top: clamp(16px, 2.4vw, 28px); max-width: 54ch; color: rgba(255, 255, 255, 0.78); font-size: clamp(1rem, 1.3vw, 1.1875rem); }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(20px, 3vw, 36px); }
-.hero__note { margin-top: 20px; font-size: 0.75rem; color: rgba(255, 255, 255, 0.45); }
 
 /* Табло цен */
 .board { border-top: 1px solid var(--line-dark); background: rgba(20, 22, 25, 0.78); }
@@ -270,7 +268,6 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 /* Звонок и форма */
 .cta { position: relative; isolation: isolate; overflow: hidden; background: var(--graphite); color: var(--white); padding-block: clamp(56px, 8vw, 112px); }
 .cta__media { position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg, var(--accent-deep), #1c1f22 70%); overflow: hidden; }
-.cta__media video { width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
 .cta__in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
 .cta__text p { margin-top: 16px; color: rgba(255, 255, 255, 0.78); max-width: 44ch; }
 .cta__phone { display: inline-block; margin-top: 28px; font: 500 clamp(1.5rem, 4.4vw, 3.25rem)/1 var(--font-head); letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -469,7 +466,7 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
   .hero__lead { font-size: 0.9688rem; }
   .hero__actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .hero__actions .btn { padding: 13px 16px; }
-  .hero__actions .btn--accent, .hero__note { display: none; } /* звонок — в нижней панели */
+  .hero__actions .btn--accent { display: none; } /* звонок — в нижней панели */
   .board__list { grid-template-columns: 1fr; }
   .board__cell, .board__cell:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; border-left: 0; border-top: 1px solid var(--line-dark); }
   .board__cell:first-child { border-top: 0; }

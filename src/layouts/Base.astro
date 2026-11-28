@@ -69,8 +69,6 @@ const jsonLd = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#1C1F22" />
     <meta name="format-detection" content="telephone=no" />
-    {/* Обложка видео на первом экране — самое крупное, что видно сразу: грузим её первой */}
-    {page === 'home' && site.heroVideo?.poster && <link rel="preload" as="image" href={site.heroVideo.poster} fetchpriority="high" />}
     <!-- Метка «JS работает»: по ней сразу скрываем схему-заглушку там, где грузится Яндекс Карта (без JS схема остаётся) -->
     <script is:inline>document.documentElement.classList.add('js')</script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

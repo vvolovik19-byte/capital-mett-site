@@ -278,26 +278,6 @@ if (sheens.length && 'IntersectionObserver' in window) {
   sheens.forEach((el) => sheenIo.observe(el.parentElement));
 }
 
-/* Видео, которое автоматически играет на первом экране: при «уменьшить движение» в системе ставим на паузу */
-if (calm) $$('video[autoplay]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
-
-/* Видео ниже первого экрана (data-lazy-video) скачивается, только когда до него докрутили.
-   Атрибут autoplay заставил бы браузер качать файл сразу при открытии страницы. */
-const lazyVideos = $$('video[data-lazy-video]');
-if (lazyVideos.length && 'IntersectionObserver' in window) {
-  const videoIo = new IntersectionObserver((entries) => {
-    for (const en of entries) {
-      if (!en.isIntersecting) continue;
-      const v = en.target;
-      videoIo.unobserve(v);
-      if (v.dataset.poster) v.poster = v.dataset.poster;
-      $$('source[data-src]', v).forEach((s) => { s.src = s.dataset.src; });
-      v.load();
-      if (!calm) v.play().catch(() => {});
-    }
-  }, { rootMargin: '300px 0px' });
-  lazyVideos.forEach((v) => videoIo.observe(v));
-}
 
 /* Блоки мягко всплывают при прокрутке. Текст остаётся в HTML: поисковик видит его всегда */
 if (!calm && 'IntersectionObserver' in window) {
