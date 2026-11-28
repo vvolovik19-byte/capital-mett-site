@@ -51,21 +51,31 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
   }));
 }
 
-/* Яндекс Карта: на главной — все площадки, на странице площадки — одна точка. Скрипт Яндекса грузится, только когда блок подходит к экрану,
-   чтобы не замедлять первую загрузку. Если карта не загрузилась, остаётся схема. */
+/* Яндекс Карта: на главной — все площадки, на странице площадки — одна точка. Схему-заглушку посетитель не видит:
+   с самого начала на её месте пустое поле под карту (CSS по классу .js). Скрипт Яндекса грузится заранее — когда до блока
+   остаётся около полутора экранов или когда браузер освободился после загрузки страницы, чтобы не замедлять первый экран.
+   Схема показывается, только если карта не загрузилась (ошибка или нет ответа 15 секунд). */
 const mapFig = $('[data-ymap]');
 if (mapFig) {
+  let started = false;
+  const fail = () => { if (!mapFig.classList.contains('is-live')) mapFig.classList.add('is-failed'); };
   const start = () => {
+    if (started) return;
+    started = true;
     const s = document.createElement('script');
     s.src = `https://api-maps.yandex.ru/2.1/?apikey=${encodeURIComponent(mapFig.dataset.ymap)}&lang=ru_RU`;
     s.async = true;
-    s.onload = () => window.ymaps.ready(buildMap);
+    s.onload = () => (window.ymaps ? window.ymaps.ready(buildMap, fail) : fail());
+    s.onerror = fail;
     document.head.append(s);
+    setTimeout(fail, 15000);
   };
   const io = new IntersectionObserver((entries) => {
     if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
-  }, { rootMargin: '400px 0px' });
+  }, { rootMargin: '1200px 0px' });
   io.observe(mapFig);
+  const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
+  addEventListener('load', () => idle(() => { io.disconnect(); start(); }, { timeout: 4000 }), { once: true });
 }
 function buildMap() {
   const ymaps = window.ymaps;

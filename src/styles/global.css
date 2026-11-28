@@ -666,6 +666,14 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 .map__live [class*="balloon"] a { color: var(--accent); }
 .yard.is-active { box-shadow: inset 4px 0 0 var(--accent); }
 @media (max-width: 760px) { .map__live { height: 300px; } }
+/* Пока грузится Яндекс Карта — ровное поле под неё вместо схемы; схема только если карта не загрузилась (.is-failed) или JS выключен */
+.js [data-ymap] .map__live { display: block; position: relative; }
+.js [data-ymap]:not(.is-live) .map__live::before { content: 'Загружаем карту…'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.875rem; color: var(--steel); }
+.js .map[data-ymap] > svg, .js .map[data-ymap] > figcaption, .js .find__map[data-ymap] .mapbox { display: none; }
+.js [data-ymap].is-failed .map__live { display: none; }
+.js .map[data-ymap].is-failed > svg { display: block; }
+.js .map[data-ymap].is-failed > figcaption { display: block; }
+.js .find__map[data-ymap].is-failed .mapbox { display: grid; }
 
 /* ===== Страница «О компании» (/about) ===== */
 .about__text > p a { font-weight: 600; color: var(--accent); text-underline-offset: 4px; }
