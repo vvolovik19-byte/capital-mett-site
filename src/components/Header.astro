@@ -19,7 +19,7 @@ const logoW = vb ? Math.round((40 * Number(vb[1])) / Number(vb[2])) : undefined;
   <div class="topline">
     <div class="wrap topline__in">
       <a class="topline__phone" href={site.phone.href} data-goal="phone">{site.phone.text}</a>
-      <span class="topline__open"><i class="dot" aria-hidden="true"></i>Работаем круглосуточно</span>
+      <span class="topline__open"><i class="dot" aria-hidden="true"></i>Работаем {site.hours}</span>
       <Chat variant="dark" />
       <a class="topline__link" href="/#ploshchadki">Площадки</a>
       <button class="btn btn--small btn--line-light" type="button" data-open="order">Заказать вывоз</button>

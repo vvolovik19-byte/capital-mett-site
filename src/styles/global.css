@@ -89,13 +89,14 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 /* Мессенджеры */
 .chat { display: inline-flex; gap: 8px; align-items: center; }
 .chat__btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; white-space: nowrap; border-radius: 3px; transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
-.chat__mono { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 0.625rem; font-weight: 800; letter-spacing: 0.02em; }
-.chat__btn--telegram .chat__mono { background: #2f8fd0; color: #fff; }
-.chat__btn--whatsapp .chat__mono { background: #2f9e5b; color: #fff; }
+.chat__icon { display: block; flex: none; width: 24px; height: 24px; }
+.chat__btn--telegram .chat__icon > circle:first-child { fill: #2f8fd0; }
+.chat__btn--whatsapp .chat__icon > circle:first-child { fill: #2f9e5b; }
+.chat__btn--max .chat__icon > circle:first-child { fill: #5b3fd6; }
 .chat--dark .chat__btn { padding: 5px 12px 5px 6px; font-size: 0.875rem; border: 1px solid rgba(255, 255, 255, 0.3); color: var(--white); }
 .chat--dark .chat__btn:hover { background: var(--white); color: var(--graphite); border-color: var(--white); }
 .chat--chip .chat__btn { padding: 0; }
-.chat--chip .chat__mono { width: 40px; height: 40px; font-size: 0.75rem; }
+.chat--chip .chat__icon { width: 40px; height: 40px; }
 .chat--button { flex-wrap: wrap; }
 .chat--button .chat__btn { padding: 10px 18px 10px 10px; border: 1px solid var(--graphite); background: var(--white); color: var(--graphite); }
 .chat--button .chat__btn:hover { background: var(--graphite); color: var(--white); }
@@ -146,7 +147,7 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 /* Табло цен */
 .board { border-top: 1px solid var(--line-dark); background: rgba(20, 22, 25, 0.78); }
 .board__in { display: grid; grid-template-columns: 1fr auto; align-items: stretch; }
-.board__list { display: grid; grid-template-columns: repeat(3, 1fr); }
+.board__list { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); }
 .board__cell { display: grid; gap: 6px; padding: 22px 28px; border-left: 1px solid var(--line-dark); }
 .board__cell:first-child { padding-left: 0; border-left: 0; }
 .board__name { font-size: 0.9375rem; color: rgba(255, 255, 255, 0.72); }
@@ -154,6 +155,18 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 .board__price b { font-weight: 500; font-size: clamp(1.75rem, 3.3vw, 2.75rem); letter-spacing: -0.02em; color: var(--white); font-variant-numeric: tabular-nums; margin-right: 4px; }
 .board__meta { display: grid; align-content: center; gap: 6px; padding: 22px 0 22px 28px; border-left: 1px solid var(--line-dark); font-size: 0.875rem; color: rgba(255, 255, 255, 0.72); }
 .board__meta a { color: var(--white); font-weight: 600; text-underline-offset: 4px; }
+/* Табло на 4–5 позиций (список в calculator.json → board): ячейки уже, цифры мельче, на планшете — в два ряда */
+.board__meta { min-width: 170px; }
+@media (min-width: 761px) {
+  .board__list[data-n="4"] .board__cell, .board__list[data-n="5"] .board__cell { padding-inline: 20px; }
+  .board__list[data-n="4"] .board__cell:first-child, .board__list[data-n="5"] .board__cell:first-child { padding-left: 0; }
+  .board__list[data-n="5"] .board__price b { font-size: clamp(1.625rem, 2.6vw, 2.5rem); }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .board__list[data-n="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .board__list[data-n="5"] .board__cell:nth-child(n+4) { border-top: 1px solid var(--line-dark); }
+  .board__list[data-n="5"] .board__cell:nth-child(4) { padding-left: 0; border-left: 0; }
+}
 
 /* Условия приёма */
 .terms { background: var(--concrete); }
@@ -517,7 +530,7 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 
   .dock {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-    display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 6px;
+    display: grid; grid-template-columns: 1.5fr; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px;
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
     background: var(--white); border-top: 1px solid var(--line);
   }

@@ -5,9 +5,9 @@ const { allHref = '/#ceny' } = Astro.props;
 ---
 <div class="board" aria-label="Цены на приём">
     <div class="wrap board__in">
-      <ul class="board__list">
+      <ul class="board__list" data-n={featured.length} style={`--n: ${featured.length}`}>
         {featured.map((p) => (
-          <li class="board__cell" data-metal={p.name.startsWith('Мед') ? 'copper' : p.name.startsWith('Латун') ? 'brass' : 'steel'}>
+          <li class="board__cell" data-metal={p.name.startsWith('Мед') ? 'copper' : p.name.startsWith('Латун') ? 'brass' : /алюмин/i.test(p.name) ? 'alu' : 'steel'}>
             <span class="board__name">{shortName(p.name)}</span>
             <span class="board__price"><b>{rub(p.price as number)}</b> {p.unit}</span>
           </li>

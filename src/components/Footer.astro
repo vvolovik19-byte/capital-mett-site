@@ -12,7 +12,7 @@ const req = r.inn
   <div class="wrap foot__in">
     <div class="foot__col">
       <a class="foot__logo" href="/" aria-label="Капитал Метт — на главную"><img src="/images/logo-light.svg" alt="Капитал Метт" width="126" height="40" loading="lazy" /></a>
-      <p>Приём металлолома, макулатуры и пластика в Москве и Московской области. Круглосуточно.</p>
+      <p>Приём металлолома, макулатуры и пластика в Москве и Московской области. С 8:00 до 20:00.</p>
       <p class="foot__req">{req} <a href="/about#rekvizity">Реквизиты</a></p>
     </div>
     <div class="foot__col">
@@ -22,6 +22,7 @@ const req = r.inn
       <a href={`mailto:${site.email}`}>{site.email}</a>
       <a href={site.chat.telegram} target="_blank" rel="noopener" data-goal="telegram">Написать в Telegram</a>
       <a href={site.chat.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">Написать в WhatsApp</a>
+      {site.chat.max && <a href={site.chat.max} target="_blank" rel="noopener" data-goal="max">Написать в МАКС</a>}
       <a href={site.telegram} target="_blank" rel="noopener" data-goal="channel">Telegram-канал: t.me/capitalmett</a>
     </div>
     <div class="foot__col foot__col--wide">
@@ -48,6 +49,7 @@ const req = r.inn
   <a class="dock__call" href={Astro.props.phoneHref ?? site.phone.href} data-goal="phone">Позвонить</a>
   <a class="dock__chat" href={site.chat.telegram} target="_blank" rel="noopener" data-goal="telegram">Telegram</a>
   <a class="dock__chat" href={site.chat.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">WhatsApp</a>
+  {site.chat.max && <a class="dock__chat" href={site.chat.max} target="_blank" rel="noopener" data-goal="max">МАКС</a>}
 </nav>
 
 <dialog class="modal" id="order" aria-labelledby="order-title" closedby="any">

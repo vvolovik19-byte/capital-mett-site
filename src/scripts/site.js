@@ -100,7 +100,7 @@ function buildMap() {
     const mark = new ymaps.Placemark([p.lat, p.lon], {
       hintContent: `Капитал Метт — ${p.name}`,
       balloonContentHeader: `Капитал Метт — ${esc(p.name)}`,
-      balloonContentBody: `${esc(p.address)}<br>Круглосуточно<br><a href="${esc(p.tel)}" data-goal="phone"><b>${esc(p.phone)}</b></a>`,
+      balloonContentBody: `${esc(p.address)}<br>${esc(p.hours)}<br><a href="${esc(p.tel)}" data-goal="phone"><b>${esc(p.phone)}</b></a>`,
       balloonContentFooter: links,
     }, { preset: 'islands#dotIcon', iconColor: accent });
     mark.events.add('balloonopen', () => {

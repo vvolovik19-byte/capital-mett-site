@@ -1,19 +1,38 @@
 ---
-// Кнопки мессенджеров. Официальные значки Telegram и WhatsApp кладём в public/images/
-// (telegram.svg, whatsapp.svg) — тогда они появятся вместо букв.
-import { existsSync } from 'node:fs';
+// Кнопки мессенджеров: значок + полное название (Telegram, WhatsApp, МАКС).
+// Ведут в чат с менеджером (site.json → chat), а не в Telegram-канал (site.json → telegram).
+// МАКС появляется, как только в site.json → chat.max вписана ссылка (пока null).
 import site from '../data/site.json';
 interface Props { variant?: 'chip' | 'button' | 'dark'; label?: boolean }
 const { variant = 'chip', label = true } = Astro.props;
+const chat = site.chat as { telegram: string; whatsapp: string; max?: string | null };
 const items = [
-  { key: 'telegram', name: 'Telegram', short: 'TG', href: site.chat.telegram },
-  { key: 'whatsapp', name: 'WhatsApp', short: 'WA', href: site.chat.whatsapp },
-].map((i) => ({ ...i, icon: existsSync(`public/images/${i.key}.svg`) ? `/images/${i.key}.svg` : null }));
+  { key: 'telegram', name: 'Telegram', href: chat.telegram },
+  { key: 'whatsapp', name: 'WhatsApp', href: chat.whatsapp },
+  { key: 'max', name: 'МАКС', href: chat.max },
+].filter((i) => i.href);
 ---
 <span class={`chat chat--${variant}`}>
   {items.map((i) => (
     <a class={`chat__btn chat__btn--${i.key}`} href={i.href} target="_blank" rel="noopener" data-goal={i.key} aria-label={`Написать в ${i.name}`}>
-      {i.icon ? <img src={i.icon} alt="" width="20" height="20" /> : <span class="chat__mono" aria-hidden="true">{i.short}</span>}
+      <svg class="chat__icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="12" />
+        {i.key === 'telegram' && (
+          <path fill="#fff" d="M5.5 11.7l11.9-4.6c.55-.2 1.03.13.85.97l-2.03 9.55c-.15.68-.55.84-1.12.52l-3.1-2.28-1.5 1.44c-.16.16-.3.3-.62.3l.22-3.15 5.73-5.18c.25-.22-.05-.34-.39-.13l-7.08 4.46-3.05-.95c-.66-.2-.68-.66.14-.98z" />
+        )}
+        {i.key === 'whatsapp' && (
+          <>
+            <path fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" d="M12 5.2a6.8 6.8 0 0 0-5.86 10.26L5.2 18.8l3.43-.9A6.8 6.8 0 1 0 12 5.2z" />
+            <path fill="#fff" d="M9.6 8.9c.2-.4.4-.4.6-.4h.45c.15 0 .35.05.5.4l.6 1.45c.05.15.05.3-.05.45l-.4.5c-.1.12-.1.25 0 .4.5.85 1.2 1.5 2.05 1.95.15.08.3.06.4-.05l.5-.6c.12-.14.27-.17.43-.1l1.4.68c.17.08.27.2.25.38-.05.6-.4 1.2-1.05 1.4-.6.2-1.4.15-2.6-.45a7 7 0 0 1-2.9-2.75c-.55-.95-.6-1.75-.25-2.6z" />
+          </>
+        )}
+        {i.key === 'max' && (
+          <>
+            <path fill="#fff" d="M12 5.5c-3.9 0-7 2.6-7 5.9 0 1.9 1 3.6 2.7 4.7L7.2 18.6l2.9-1.5c.6.13 1.2.2 1.9.2 3.9 0 7-2.6 7-5.9s-3.1-5.9-7-5.9z" />
+            <circle cx="9" cy="11.4" r="1" fill="#5b3fd6" /><circle cx="12" cy="11.4" r="1" fill="#5b3fd6" /><circle cx="15" cy="11.4" r="1" fill="#5b3fd6" />
+          </>
+        )}
+      </svg>
       {label && <span class="chat__name">{i.name}</span>}
     </a>
   ))}

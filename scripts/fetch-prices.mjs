@@ -12,7 +12,8 @@ const UNITS = ['₽/кг', '₽/т'];
 const WORDS = ['договорная', 'не принимаем'];
 const MIN_ROWS = 10;        // меньше строк — файл, скорее всего, обрезан
 const MAX_JUMP = 3;         // цена изменилась больше чем в 3 раза — похоже на опечатку
-const FEATURED = [2, 3];    // сколько позиций можно показать на первом экране
+const BOARD = JSON.parse(readFileSync(new URL('../src/data/calculator.json', import.meta.url), 'utf8')).board ?? [];
+const FEATURED = BOARD.length ? [0, 99] : [2, 3]; // столбец «На главной» важен, только если табло не задано в calculator.json → board
 
 const { PRICES_URL, PRICES_FILE, PRICES_ALLOW_JUMP, GITHUB_OUTPUT } = process.env;
 const out = (k, v) => GITHUB_OUTPUT && appendFileSync(GITHUB_OUTPUT, `${k}=${v}\n`);
@@ -78,6 +79,12 @@ try {
     if (rows.length < MIN_ROWS) errors.push(`В таблице всего ${rows.length} строк с ценами — похоже, файл обрезан (ждём не меньше ${MIN_ROWS})`);
     const nFeat = rows.filter((r) => r[4] === 'да').length;
     if (nFeat < FEATURED[0] || nFeat > FEATURED[1]) errors.push(`«да» в столбце «На главной» должно стоять у ${FEATURED.join('–')} позиций. Сейчас: ${nFeat}`);
+    // Позиции табло на первом экране ищутся по точному названию: переименование в Excel убрало бы их с главной
+    for (const name of BOARD) {
+      const r = rows.find((x) => x[1] === name);
+      if (!r) errors.push(`Позиция «${name}» показывается на первом экране сайта, а в таблице её нет. Верните прежнее название или попросите поправить сайт`);
+      else if (typeof r[2] !== 'number') errors.push(`Позиция «${name}» показывается на первом экране сайта — у неё должна быть цена-число`);
+    }
   }
 } catch (e) {
   errors.push(e.message);

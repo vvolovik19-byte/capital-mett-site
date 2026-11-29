@@ -10,7 +10,12 @@ export const prices: Price[] = (raw.rows as (string | number)[][]).map(([categor
   featured: String(featured).trim().toLowerCase() === 'да',
 }));
 
-export const featured = prices.filter((p) => p.featured && typeof p.price === 'number');
+// Табло на первом экране: список из calculator.json → board (по порядку). Позиция без цены-числа пропускается.
+// Если список пуст — как раньше, по столбцу «На главной» в Excel.
+const boardNames = (calc as { board?: string[] }).board ?? [];
+export const featured = boardNames.length
+  ? boardNames.map((n) => prices.find((p) => p.name === n)).filter((p): p is Price => !!p && typeof p.price === 'number')
+  : prices.filter((p) => p.featured && typeof p.price === 'number');
 export const calculable = prices.filter((p) => typeof p.price === 'number');
 export const categories = [...new Set(calculable.map((p) => p.category))];
 

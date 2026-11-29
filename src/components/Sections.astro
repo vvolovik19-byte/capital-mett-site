@@ -13,7 +13,7 @@ import LeadForm from './LeadForm.astro';
       <dl class="facts">
         <div><dt>{site.since}</dt><dd>год основания</dd></div>
         <div><dt>7</dt><dd>площадок приёма</dd></div>
-        <div><dt>24/7</dt><dd>принимаем лом</dd></div>
+        <div><dt>{site.hours}</dt><dd>без выходных</dd></div>
       </dl>
       <a class="textlink" href="/about">Подробнее о компании, реквизиты и лицензия</a>
     </div>
@@ -49,7 +49,7 @@ import LeadForm from './LeadForm.astro';
       <h2>Есть партия металла? Позвоните</h2>
       <p>Спросим, что и сколько вы сдаёте, и назовём цену за один звонок.</p>
       <a class="cta__phone" href={site.phone.href} data-goal="phone">{site.phone.text}</a>
-      <p class="cta__sub">Круглосуточно. Или оставьте телефон — перезвоним сами.</p>
+      <p class="cta__sub">С 8:00 до 20:00. Или оставьте телефон — перезвоним сами.</p>
     </div>
     <div class="cta__form" data-reveal>
       <LeadForm id="lead" submit="Перезвоните мне" />

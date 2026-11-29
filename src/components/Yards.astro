@@ -65,7 +65,7 @@ const labelPos = { left: { dx: -12, dy: 4, a: 'end' }, right: { dx: 12, dy: 4, a
               <h3><a href={`/punkty-priema/${y.slug}`}>{y.name}</a></h3>
               <p class="yard__addr">{y.address}</p>
               <p class="yard__meta">
-                <span class="open"><i class="dot" aria-hidden="true"></i>Круглосуточно</span>
+                <span class="open"><i class="dot" aria-hidden="true"></i>{y.hours}</span>
                 <a href={route(y)} target="_blank" rel="noopener">Маршрут</a>
                 <a href={`/punkty-priema/${y.slug}`}>Страница площадки</a>
               </p>

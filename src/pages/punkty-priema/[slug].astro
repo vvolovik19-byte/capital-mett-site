@@ -28,12 +28,14 @@ const routeUrl = route(yard);
 const google = `https://www.google.com/maps/search/?api=1&query=${q}`;
 const near = pg.near.map((s) => yards.find((y) => y.slug === s)!);
 const path = `/punkty-priema/${yard.slug}`;
+const allDay = yard.hours === 'Круглосуточно';
+const hoursText = allDay ? 'Круглосуточно, без выходных' : `С ${yard.hours.replace('–', ' до ')}, без выходных`;
 
 const faq = [
-  ['Когда работает площадка?', `Круглосуточно, без выходных. Перед поездкой ночью можно позвонить: ${phone.text}.`],
+  ['Когда работает площадка?', allDay ? `Круглосуточно, без выходных. Перед поездкой ночью можно позвонить: ${phone.text}.` : `${hoursText}. Перед поездкой можно позвонить: ${phone.text}.`],
   ['Нужен ли паспорт?', 'Да. Без паспорта принять лом не сможем.'],
-  ['Как вы платите?', 'Только безналичным расчётом: переводом на карту частного лица или на счёт организации.'],
-  ['Есть ли минимальный вес?', 'Принимаем от 1 кг.'],
+  ['Как вы платите?', 'На карту физлица или на счёт организации.'],
+  ['Есть ли минимальный вес?', 'Принимаем от 10 кг.'],
   ['Почему итоговая сумма может отличаться от прайса?', 'В партии бывает засор: земля, ржавчина, краска, неметаллические части. Его процент определяют при приёмке и обсуждают с вами на площадке.'],
   ['Можно ли вывезти лом с моего объекта?', `Да, вывозим ${pg.pickup}. Условия обсуждаем по телефону.`],
 ];
@@ -43,7 +45,7 @@ const ld = [
     name: `${site.name} — приём металлолома ${place}`,
     url: site.url + path, telephone: yard.phones[0],
     address: { '@type': 'PostalAddress', streetAddress: yard.address, addressRegion: 'Московская область', addressCountry: 'RU' },
-    openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' },
+    openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: allDay ? '00:00' : '08:00', closes: allDay ? '23:59' : '20:00' },
     // geo: добавить точные координаты из карточки Яндекс Бизнеса
   },
   {
@@ -59,8 +61,8 @@ const ld = [
 <Base
   page="yard"
   path={path}
-  title={`Приём металлолома ${pg.inCity} — круглосуточно, ${pg.street} | Капитал Метт`}
-  description={`Пункт приёма металлолома ${place}: медь, латунь, алюминий, чёрный лом. От 1 кг, безналичный расчёт. Адрес, телефон, маршрут.`}
+  title={`Приём металлолома ${pg.inCity}${allDay ? ' — круглосуточно' : ''}, ${pg.street} | Капитал Метт`}
+  description={`Пункт приёма металлолома ${place}: медь, латунь, алюминий, чёрный лом. От 10 кг, оплата на карту или на счёт. Адрес, телефон, маршрут.`}
   extraLd={ld}
 >
   <Header />
@@ -82,7 +84,7 @@ const ld = [
         </nav>
         <h1 class="hero__title"><span class="hero__title-main">Приём металлолома {place}</span></h1>
         <p class="yardhead__addr">{yard.address}</p>
-        <p class="yardhead__open"><i class="dot" aria-hidden="true"></i>Круглосуточно, без выходных</p>
+        <p class="yardhead__open"><i class="dot" aria-hidden="true"></i>{hoursText}</p>
         <div class="hero__actions">
           <a class="btn btn--accent btn--big" href={phone.href} data-goal="phone">
             <span class="btn__label">Позвонить</span><span class="btn__num">{phone.text}</span>
@@ -114,7 +116,7 @@ const ld = [
           <dl class="contacts">
             <div><dt>Адрес</dt><dd>{yard.address}</dd></div>
             <div><dt>Телефон площадки</dt><dd><a href={phone.href} data-goal="phone">{phone.text}</a></dd></div>
-            <div><dt>Часы работы</dt><dd>Круглосуточно, без выходных</dd></div>
+            <div><dt>Часы работы</dt><dd>{hoursText}</dd></div>
           </dl>
           <p class={pg.howToFind ? undefined : 'todo'}>{pg.howToFind ?? 'Здесь будет ваш текст: ориентиры, с какой стороны въезд, как проехать грузовой машине.'}</p>
         </div>
@@ -134,8 +136,8 @@ const ld = [
           <h2>Что взять с собой</h2>
           <ul class="ticks">
             <li><b>Паспорт.</b> Без него лом не принимаем.</li>
-            <li><b>Карту или реквизиты.</b> Платим только безналичным расчётом: на карту или на счёт организации.</li>
-            <li><b>Лом от 1 кг.</b> Принимаем у частных лиц и компаний.</li>
+            <li><b>Карту или реквизиты.</b> Платим на карту физлица или на счёт организации.</li>
+            <li><b>Лом от 10 кг.</b> Принимаем у частных лиц и компаний.</li>
           </ul>
           <h3 class="twocol__sub">Не хотите везти сами?</h3>
           <p>Вывозим лом {pg.pickup}. Условия обсуждаем по телефону.</p>
@@ -162,7 +164,7 @@ const ld = [
               <div class="yard__main">
                 <h3><a href={`/punkty-priema/${y.slug}`}>{y.name}</a></h3>
                 <p class="yard__addr">{y.address}</p>
-                <p class="yard__meta"><span class="open"><i class="dot" aria-hidden="true"></i>Круглосуточно</span></p>
+                <p class="yard__meta"><span class="open"><i class="dot" aria-hidden="true"></i>{y.hours}</span></p>
               </div>
               <div class="yard__call">
                 <a class="btn btn--accent" href={tel(y.phones[0])} data-goal="phone"><span class="btn__label">Позвонить</span><span class="btn__num">{y.phones[0]}</span></a>

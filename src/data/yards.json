@@ -6,6 +6,7 @@
     "phones": [
       "+7 (925) 600-39-55"
     ],
+    "hours": "8:00–20:00",
     "lat": 55.909824,
     "lon": 36.829824,
     "yandex": "https://yandex.ru/maps/org/kapital_mett/187972929832/",
@@ -36,6 +37,7 @@
       "+7 (925) 705-00-75",
       "+7 (925) 504-86-07"
     ],
+    "hours": "8:00–20:00",
     "lat": 55.65552,
     "lon": 37.259831,
     "yandex": "https://yandex.ru/maps/org/kapital_mett/8687848195/",
@@ -66,6 +68,7 @@
     "phones": [
       "+7 (925) 602-05-55"
     ],
+    "hours": "Круглосуточно",
     "lat": 55.66263,
     "lon": 37.25592,
     "yandex": "https://yandex.ru/maps/org/kapital_mett/226704747066/",
@@ -91,16 +94,17 @@
   },
   {
     "slug": "pavlovskij-posad",
-    "name": "Филимоново",
+    "name": "Павловский Посад",
     "address": "Павловский Посад, мкр. Филимоново, ул. 1 Мая, 62",
     "phones": [
       "+7 (967) 266-00-66"
     ],
+    "hours": "8:00–20:00",
     "lat": 55.781812,
     "lon": 38.618761,
     "yandex": "https://yandex.ru/maps/org/kapital_mett/191917095960/",
     "label": "top",
-    "mapLabel": "Филимоново",
+    "mapLabel": "Павловский Посад",
     "page": {
       "inCity": "в Павловском Посаде",
       "street": "Филимоново, ул. 1 Мая",
@@ -125,6 +129,7 @@
     "phones": [
       "+7 (926) 388-86-06"
     ],
+    "hours": "8:00–20:00",
     "lat": 55.732768,
     "lon": 38.193599,
     "yandex": null,
@@ -154,6 +159,7 @@
     "phones": [
       "+7 (926) 534-44-42"
     ],
+    "hours": "8:00–20:00",
     "lat": 55.721722,
     "lon": 38.340194,
     "yandex": "https://yandex.ru/maps/org/kapital_mett/158337384212/",
@@ -183,6 +189,7 @@
     "phones": [
       "+7 (926) 534-44-41"
     ],
+    "hours": "8:00–20:00",
     "lat": 55.924557,
     "lon": 37.953452,
     "yandex": "https://yandex.ru/maps/org/kapital_mett/201877275678/",

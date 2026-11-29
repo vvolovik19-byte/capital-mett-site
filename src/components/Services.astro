@@ -5,7 +5,7 @@ import list from '../data/services.json';
 const services = [
   ...list.map((s) => ({ ...s.card, href: `/uslugi/${s.slug}`, goal: undefined })),
   { n: '04', title: 'Партии для предприятий', href: site.phone.href, more: 'Обсудить партию по телефону', goal: 'phone',
-    text: 'Принимаем лом партиями с производств и строек. Договор и безналичная оплата на счёт организации. Цену назовём по телефону.' },
+    text: 'Принимаем лом партиями с производств и строек. Договор и оплата на счёт организации. Цену назовём по телефону.' },
 ];
 interface Props { title?: string; text?: string; tone?: string }
 const { title = 'Услуги для компаний', text = 'Забираем лом с объекта, разбираем конструкции и даём технику с водителем.', tone = '' } = Astro.props;

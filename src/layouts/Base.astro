@@ -40,7 +40,7 @@ const jsonLd = {
     url: `${site.url}/punkty-priema/${y.slug}`,
     telephone: y.phones[0],
     address: { '@type': 'PostalAddress', streetAddress: y.address, addressRegion: 'Московская область', addressCountry: 'RU' },
-    openingHours: 'Mo-Su 00:00-24:00',
+    openingHours: y.hours === 'Круглосуточно' ? 'Mo-Su 00:00-24:00' : 'Mo-Su 08:00-20:00',
   })),
 };
 ---
