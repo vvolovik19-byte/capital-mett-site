@@ -1,24 +1,23 @@
 {
-  "_comment": "Техника для страниц услуг. Правится в одном месте. value: null — данных нет, на странице видна заглушка. check — что нужно уточнить (видно только в превью). photo — путь к фото в public/images/, пока null — подписанная рамка.",
+  "_comment": "Техника для страниц услуг. Правится в одном месте. value: null — данных нет, на странице видна заглушка. check — что нужно уточнить (видно только в превью). photo — путь к фото в public/images/, пока null — подписанная рамка. rent — показывать ли машину в форме аренды. Цены аренды на сайте не пишем: договорные (решение основателя 29.11.2026).",
   "shift": "Смена — 7 часов работы плюс 1 час на подачу. Все машины с водителем.",
-  "pricesConfirmed": false,
-  "machines": [
+    "machines": [
     {
       "id": "gazel",
       "name": "Газель",
       "photo": null,
       "count": null,
-      "pricePerShift": 6000,
+      "rent": true,
       "specs": [
         { "label": "Грузоподъёмность", "value": "до 2 т", "check": null }
       ]
     },
     {
       "id": "multilift",
-      "name": "МАЗ мультилифт",
+      "name": "Камаз мультилифт",
       "photo": null,
       "count": null,
-      "pricePerShift": 12000,
+      "rent": true,
       "specs": [
         { "label": "Контейнер", "value": "съёмный, 32 м³", "check": null },
         { "label": "Грузоподъёмность", "value": "10 т", "check": null }
@@ -29,7 +28,7 @@
       "name": "МАЗ манипулятор",
       "photo": null,
       "count": null,
-      "pricePerShift": 12000,
+      "rent": false,
       "specs": [
         { "label": "Кузов", "value": "30 м³", "check": null },
         { "label": "Грузоподъёмность", "value": "10 т", "check": null }

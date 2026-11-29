@@ -1,5 +1,5 @@
 ---
-// Форма заявки. Варианты: call — обратный звонок, order — вывоз, estimate — выезд оценщика (демонтаж),
+// Форма заявки. Варианты: call — обратный звонок, order — вывоз, estimate — выезд менеджера на оценку (демонтаж),
 // rent — аренда техники (машина из fleet.json и дата). goal — доп. цель Метрики, например form-samovyvoz.
 import fleet from '../data/fleet.json';
 type Variant = 'call' | 'order' | 'estimate' | 'rent';
@@ -19,7 +19,7 @@ const what = { call: 'Что сдаёте (необязательно)', order: 
     <div class="form__row">
       <label class="field"><span>Машина</span>
         <select id={`${id}-machine`} name="machine">
-          {fleet.machines.map((m) => <option value={m.name} data-id={m.id}>{m.name}</option>)}
+          {fleet.machines.filter((m) => m.rent).map((m) => <option value={m.name} data-id={m.id}>{m.name}</option>)}
         </select>
       </label>
       <label class="field"><span>Дата</span><input id={`${id}-date`} name="date" type="date" /></label>

@@ -599,6 +599,8 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 .section--dark .car__specs .is-todo { border-color: rgba(255, 255, 255, 0.4); color: rgba(255, 255, 255, 0.7); }
 .section--dark .car__price { color: var(--accent-tint); }
 .section--dark .car__price b { color: var(--white); }
+.car__price--deal { font: 600 1.125rem/1.2 var(--font-head); color: var(--graphite); }
+.section--dark .car__price--deal { color: var(--white); }
 .section--dark .fleet__note { color: rgba(255, 255, 255, 0.78); }
 
 /* Цены на тёмной полосе */

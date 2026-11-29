@@ -19,7 +19,6 @@ const { svc } = Astro.props as { svc: any };
 const path = `/uslugi/${svc.slug}`;
 const isPreview = Boolean(import.meta.env.PUBLIC_PREVIEW);
 const tel = (p: string) => 'tel:+' + p.replace(/\D/g, '');
-const rub = (n: number) => new Intl.NumberFormat('ru-RU').format(n);
 
 // В текстах можно писать {phone} и ссылки вида [текст](/адрес)
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -150,7 +149,7 @@ const ld = [
                       </dl>
                       {b.mode === 'rent' && (
                         <div class="car__buy">
-                          <p class="car__price"><b>{rub(m.pricePerShift)}</b> ₽ за смену</p>
+                          <p class="car__price car__price--deal">Цена договорная</p>
                           <button class="btn btn--accent" type="button" data-open="service-order" data-machine={m.id}>Заказать</button>
                         </div>
                       )}
@@ -159,7 +158,6 @@ const ld = [
                 ))}
               </ul>
               {b.mode === 'rent' && <p class="fleet__note">{fleet.shift}</p>}
-              {isPreview && b.mode === 'rent' && !fleet.pricesConfirmed && <p class="todo todo--below">Цены аренды взяты со старого сайта. Подтвердите их в fleet.json перед запуском.</p>}
             </div>
           </section>
         )}
