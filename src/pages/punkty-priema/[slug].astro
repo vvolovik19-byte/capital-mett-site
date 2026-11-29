@@ -19,6 +19,9 @@ const { yard } = Astro.props;
 const pg = yard.page!;
 // Если в городе несколько площадок, "where" отличает их в заголовке и описании: «в Одинцове на Южной»
 const place = 'where' in pg && pg.where ? `${pg.inCity} ${pg.where}` : pg.inCity;
+// SEO по Вордстату и запросам из Яндекс Карт: свой H1 и title у площадки (page.h1, page.title), иначе — шаблон
+const h1 = pg.h1 ?? `Приём металлолома ${place}`;
+const accepts = pg.accepts ?? 'медь, латунь, алюминий, чёрный лом';
 const tel = (p: string) => 'tel:+' + p.replace(/\D/g, '');
 const phone = { text: yard.phones[0], href: tel(yard.phones[0]) };
 const q = encodeURIComponent('Капитал Метт, ' + yard.address);
@@ -61,8 +64,8 @@ const ld = [
 <Base
   page="yard"
   path={path}
-  title={`Приём металлолома ${pg.inCity}${allDay ? ' — круглосуточно' : ''}, ${pg.street} | Капитал Метт`}
-  description={`Пункт приёма металлолома ${place}: медь, латунь, алюминий, чёрный лом. От 10 кг, оплата на карту или на счёт. Адрес, телефон, маршрут.`}
+  title={`${pg.title ?? `Приём металлолома ${pg.inCity}${allDay ? ' — круглосуточно' : ''}, ${pg.street}`} | Капитал Метт`}
+  description={`Пункт приёма металлолома ${place}: ${accepts}. От 10 кг, ${allDay ? 'круглосуточно' : 'с 8:00 до 20:00'}, оплата на карту или на счёт. Адрес, телефон, маршрут.`}
   extraLd={ld}
 >
   <Header />
@@ -82,7 +85,7 @@ const ld = [
         <nav class="crumbs" aria-label="Хлебные крошки">
           <a href="/">Главная</a><a href="/punkty-priema/">Пункты приёма</a><span aria-current="page">{yard.name}</span>
         </nav>
-        <h1 class="hero__title"><span class="hero__title-main">Приём металлолома {place}</span></h1>
+        <h1 class="hero__title"><span class="hero__title-main">{h1}</span></h1>
         <p class="yardhead__addr">{yard.address}</p>
         <p class="yardhead__open"><i class="dot" aria-hidden="true"></i>{hoursText}</p>
         <div class="hero__actions">

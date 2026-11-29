@@ -8,7 +8,7 @@ const services = [
     text: 'Принимаем лом партиями с производств и строек. Договор и оплата на счёт организации. Цену назовём по телефону.' },
 ];
 interface Props { title?: string; text?: string; tone?: string }
-const { title = 'Услуги для компаний', text = 'Забираем лом с объекта, разбираем конструкции и даём технику с водителем.', tone = '' } = Astro.props;
+const { title = 'Услуги для компаний', text = 'Вывоз металлолома с объекта, демонтаж металлоконструкций и аренда мультилифта с водителем.', tone = '' } = Astro.props;
 ---
 <section class:list={['section', tone]} id="uslugi">
   <div class="wrap">
