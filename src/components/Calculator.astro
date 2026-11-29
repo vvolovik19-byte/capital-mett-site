@@ -14,7 +14,7 @@ const data = { items: calculable.map((p) => ({ c: p.category, n: p.name, p: p.pr
     <header class="calc__head" data-reveal>
       <h2>{title}</h2>
       <p>Выберите, что сдаёте, и укажите вес. Сумма примерная.</p>
-      <p class="calc__zasor">В любой партии металла возможен засор: земля, ржавчина, краска, неметаллические части. Его процент определяют при приёмке и обсуждают с вами прямо на площадке.</p>
+      <p class="calc__zasor">Для чёрного металла учтена стандартная скидка {calc.zasor['Чёрный металлолом']}%. Дополнительный засор (земля, ржавчина, краска, неметаллические части) оценивается на площадке.</p>
     </header>
     <form class="calc__form" data-calc={JSON.stringify(data)} data-reveal>
       <fieldset class="seg">

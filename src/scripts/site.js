@@ -237,7 +237,7 @@ if (calc) {
     const perKg = item.u === '₽/т' ? item.p / 1000 : item.p;
     const z = zasor[item.c] || 0;
     sum.textContent = `≈ ${fmt.format(kg * perKg * (1 - z / 100))} ₽`;
-    note.textContent = z ? `Учли засор ${z} %. ${baseNote}` : baseNote;
+    note.textContent = z ? `Учтена стандартная скидка ${z}%. ${baseNote}` : baseNote;
     if (track) goalOnce('calc');
   }
   calc.addEventListener('input', (e) => {
