@@ -1,0 +1,293 @@
+---
+// Общий шаблон страниц сырья: /priem-medi, /priem-kabelya, /priem-akkumulyatorov, /priem-makulatury.
+// Тексты — в src/data/materials.json. Это виды сырья, а не услуги, поэтому адреса в корне,
+// а в меню страницы висят под «Ценами». Цены — из Excel: в таблицу попадают строки прайса,
+// подходящие под match (регулярное выражение по названию или категория). Новая позиция в Excel
+// появится на странице сама.
+// В текстах можно писать: {phone}, {yards}, {hours}, {date}, {price:Позиция}, {kg:Позиция} (цена за тонну → за кг),
+// {mul:Позиция:15} (цена × 15), {wasteLicense}, ссылки вида [текст](/адрес).
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Steps from '../components/Steps.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Chat from '../components/Chat.astro';
+import Footer from '../components/Footer.astro';
+import site from '../data/site.json';
+import yards from '../data/yards.json';
+import { route } from '../data/map';
+import { prices, rub, updatedText, updatedISO, type Price } from '../data/prices';
+import { materials, matches, type Material } from '../data/materials';
+
+export function getStaticPaths() {
+  return materials.map((m) => ({ params: { material: m.slug }, props: { m } }));
+}
+const { m } = Astro.props as { m: Material & Record<string, any> };
+const path = `/${m.slug}`;
+const isPreview = Boolean(import.meta.env.PUBLIC_PREVIEW);
+const tel = (p: string) => 'tel:+' + p.replace(/\D/g, '');
+
+const priceOf = (name: string) => prices.find((p) => p.name === name && typeof p.price === 'number');
+const perKg = (p: Price) => (p.unit === '₽/т' ? (p.price as number) / 1000 : (p.price as number));
+const lic = (site.requisites as Record<string, any>).wasteLicense as string | null;
+
+// Подстановки в текстах. Если позиции нет в прайсе (или цена не числом) — «по звонку», чтобы фраза не ломалась.
+const tokens = (s: string) => s
+  .replaceAll('{yards}', String(yards.length))
+  .replaceAll('{hours}', site.hours)
+  .replaceAll('{date}', updatedText)
+  .replaceAll('{wasteLicense}', lic ? `№ ${lic}` : 'номер добавим после получения')
+  .replace(/\{price:([^}]+)\}/g, (_, n) => { const p = priceOf(n); return p ? `${rub(p.price as number)} ${p.unit}` : 'по звонку'; })
+  .replace(/\{kg:([^}]+)\}/g, (_, n) => { const p = priceOf(n); return p ? `${rub(perKg(p))} ₽/кг` : 'по звонку'; })
+  .replace(/\{mul:([^}:]+):([\d.]+)\}/g, (_, n, k) => { const p = priceOf(n); return p ? `${rub(Math.round(perKg(p) * Number(k)))} ₽` : 'сумму назовём по звонку'; });
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const rich = (s: string) => esc(tokens(s))
+  .replaceAll('{phone}', `<a class="nowrap" href="${site.phone.href}" data-goal="phone">${site.phone.text}</a>`)
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+const plain = (s: string) => tokens(s).replaceAll('{phone}', site.phone.text).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+
+const rows = prices.filter((p) => matches(m, p));
+const refRows = (m.prices.ref?.names ?? []).map(priceOf).filter((p: Price | undefined): p is Price => !!p);
+const hasPrices = rows.some((r) => typeof r.price === 'number' && !/свинец/i.test(r.name));
+const faq: string[][] = m.faq;
+const form = m.form;
+const modalId = `${m.slug}-order`;
+
+const ld = [
+  {
+    '@context': 'https://schema.org', '@type': 'Service',
+    name: m.nav, serviceType: m.nav, description: m.description, url: site.url + path,
+    provider: { '@type': 'Organization', name: site.legalName, url: site.url, telephone: site.phone.text },
+    areaServed: [{ '@type': 'City', name: 'Москва' }, { '@type': 'AdministrativeArea', name: 'Московская область' }],
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [['Главная', '/'], ['Цены', '/tseny'], [m.nav, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: site.url + p })),
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })),
+  },
+];
+
+const priceCell = (r: Price) => typeof r.price === 'number'
+  ? `<b>${rub(r.price)}</b> ${r.unit}${r.unit === '₽/т' ? `<small>${rub(perKg(r))} ₽/кг</small>` : ''}`
+  : r.price === 'договорная' ? `<a href="${site.phone.href}" data-goal="phone">договорная</a>` : esc(String(r.price));
+---
+<Base page="material" path={path} title={m.title} description={m.description} extraLd={ld} noindex={Boolean(m.draft)}>
+  <Header />
+  <main id="main">
+    <section class="hero hero--yard hero--service">
+      <div class="hero__media" aria-hidden="true">
+        <svg class="hero__steel" preserveAspectRatio="none">
+          <filter id="steel" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.75" numOctaves="3" seed="11" />
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.55 0 0 0 -0.12" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#steel)" />
+        </svg>
+        <div class="hero__sheen hero__sheen--steel"></div>
+      </div>
+      <div class="wrap hero__in">
+        <nav class="crumbs" aria-label="Хлебные крошки">
+          <a href="/">Главная</a><a href="/tseny">Цены</a><span aria-current="page">{m.nav}</span>
+        </nav>
+        {isPreview && m.draft && <p class="todo todo--hero">{m.draft}</p>}
+        <h1 class="hero__title"><span class="hero__title-main">{m.h1}</span></h1>
+        <p class="hero__lead" set:html={rich(m.lead)} />
+        <div class="hero__actions">
+          <a class="btn btn--accent btn--big hero__call" href={site.phone.href} data-goal="phone">
+            <span class="btn__label">Позвонить</span><span class="btn__num">{site.phone.text}</span>
+          </a>
+          <button class="btn btn--line-light btn--big" type="button" data-open={modalId}>{form.action}</button>
+          <Chat variant="dark" />
+        </div>
+      </div>
+    </section>
+
+    <section class="terms" aria-label={`Коротко: ${m.nav.toLowerCase()}`}>
+      <ul class="wrap terms__list">
+        {m.facts.map(([b, t]: string[]) => <li><b>{plain(b)}</b><span>{plain(t)}</span></li>)}
+      </ul>
+    </section>
+
+    <section class="section" id="ceny">
+      <div class="wrap">
+        <header class="section__head" data-reveal>
+          <h2>{m.prices.title}</h2>
+          <p set:html={rich(m.prices.text)} />
+        </header>
+        <div class:list={['pricegrid', refRows.length === 0 && 'pricegrid--one']}>
+          <section class="pricecat" aria-labelledby={`${m.slug}-rows`}>
+            <h3 id={`${m.slug}-rows`}>{m.prices.rowsTitle}</h3>
+            <table>
+              <thead><tr><th scope="col">Позиция</th><th scope="col">Цена</th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr class={typeof r.price === 'number' ? undefined : 'is-muted'}>
+                    <th scope="row">{r.name}</th>
+                    <td set:html={priceCell(r)} />
+                  </tr>
+                ))}
+                {(m.prices.extraRows ?? []).map((name: string) => (
+                  <tr class="is-muted"><th scope="row">{name}</th><td><a href={site.phone.href} data-goal="phone">по звонку</a></td></tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+          {refRows.length > 0 && (
+            <section class="pricecat" aria-labelledby={`${m.slug}-ref`}>
+              <h3 id={`${m.slug}-ref`}>{m.prices.ref.title}</h3>
+              <table>
+                <thead><tr><th scope="col">Позиция</th><th scope="col">Цена</th></tr></thead>
+                <tbody>
+                  {refRows.map((r) => <tr><th scope="row">{r.name}</th><td set:html={priceCell(r)} /></tr>)}
+                </tbody>
+              </table>
+            </section>
+          )}
+        </div>
+        <p class="pricenote">Цены на <time datetime={updatedISO}>{updatedText}</time>, одинаковые на всех площадках. {m.prices.note && <span set:html={rich(m.prices.note) + ' '} />}<a href="/tseny">Весь прайс</a></p>
+        {isPreview && m.prices.todo && <p class="todo todo--below">{m.prices.todo}</p>}
+        {isPreview && m.prices.todoIfNoPrices && !hasPrices && <p class="todo todo--below">{m.prices.todoIfNoPrices}</p>}
+      </div>
+    </section>
+
+    {m.legal && (
+      <section class="section section--dark lawbox" id="po-zakonu">
+        <div class="wrap twocol">
+          <div class="prose">
+            <h2>{m.legal.title}</h2>
+            <p set:html={rich(m.legal.text)} />
+          </div>
+          <div>
+            <ul class="ticks">
+              {m.legal.ticks.map(([h, t]: string[]) => <li><b>{h}</b> <span set:html={rich(t)} /></li>)}
+            </ul>
+            {isPreview && m.legal.todo && <p class="todo todo--below">{m.legal.todo}</p>}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="section section--concrete" id="chto-prinimaem">
+      <div class="wrap">
+        <header class="section__head" data-reveal>
+          <h2>{m.types.title}</h2>
+          <p set:html={rich(m.types.text)} />
+        </header>
+        <ul class="tiles tiles--text">
+          {m.types.items.map(([t, d]: string[], i: number) => (
+            <li data-reveal><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><div><h3>{t}</h3><p set:html={rich(d)} /></div></li>
+          ))}
+        </ul>
+        {isPreview && m.types.todo && <p class="todo todo--below">{m.types.todo}</p>}
+      </div>
+    </section>
+
+    {m.extra && (
+      <section class="section" id="eshchyo">
+        <div class="wrap">
+          <header class="section__head" data-reveal><h2>{m.extra.title}</h2></header>
+          <div class="conds">
+            {m.extra.items.map(([t, d]: string[], i: number) => (
+              <div class="cond" data-reveal>
+                <span class="cond__n">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{t}</h3>
+                <p set:html={rich(d)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <Steps
+      title={`Как сдать ${m.what}`}
+      tone={m.extra ? 'section--concrete' : ''}
+      id="kak-sdat"
+      photoAsk
+      items={m.steps.map(([t, d]: string[]) => [plain(t), plain(d)])}
+    />
+
+    <section class:list={['section', !m.extra && 'section--concrete']} id="kompaniyam">
+      <div class="wrap twocol">
+        <div class="prose">
+          <h2>{m.companies.title}</h2>
+          {m.companies.paragraphs.map((p: string) => <p set:html={rich(p)} />)}
+        </div>
+        <ul class="ticks">
+          {m.companies.ticks.map(([h, t]: string[]) => <li><b>{h}</b> <span set:html={rich(t)} /></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class:list={['section', m.extra && 'section--concrete']} id="voprosy">
+      <div class="wrap twocol">
+        <div class="askbox">
+          <h2>Частые вопросы</h2>
+          <p>Не нашли ответ? Позвоните или напишите — ответим сразу.</p>
+          <p class="twocol__actions">
+            <a class="btn btn--accent" href={site.phone.href} data-goal="phone"><span class="btn__label">Позвонить</span><span class="btn__num">{site.phone.text}</span></a>
+            <Chat variant="button" />
+          </p>
+        </div>
+        <div class="faq">
+          {faq.map(([q, a]) => <details><summary>{q}</summary><p set:html={rich(a)} /></details>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="zayavka">
+      <div class="cta__media" aria-hidden="true"><div class="hero__sheen"></div></div>
+      <div class="wrap cta__in">
+        <div class="cta__text" data-reveal>
+          <h2>{form.title}</h2>
+          <p>{plain(form.text)}</p>
+          <a class="cta__phone" href={site.phone.href} data-goal="phone">{site.phone.text}</a>
+          <p class="cta__sub">С 8:00 до 20:00. По телефону быстрее.</p>
+        </div>
+        <div class="cta__form" data-reveal>
+          <LeadForm id={`${m.slug}-form`} variant={form.variant} submit={form.submit} goal={form.goal} service={m.nav} />
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ploshchadki">
+      <div class="wrap">
+        <header class="section__head" data-reveal>
+          <h2>Где сдать {m.what}</h2>
+          <p>{plain(m.yardsText)}</p>
+        </header>
+        <ul class="yardlist yardlist--row yardlist--prices">
+          {yards.map((y) => (
+            <li class="yard" data-reveal>
+              <div class="yard__main">
+                <h3><a href={`/punkty-priema/${y.slug}`}>{y.name}</a></h3>
+                <p class="yard__addr"><a href={`/punkty-priema/${y.slug}`}>{y.address}</a></p>
+                <p class="yard__meta">
+                  <span class="open"><i class="dot" aria-hidden="true"></i>{y.hours}</span>
+                  <a href={route(y)} target="_blank" rel="noopener" data-goal="route">Маршрут</a>
+                </p>
+              </div>
+              <div class="yard__call">
+                <a class="btn btn--accent" href={tel(y.phones[0])} data-goal="phone"><span class="btn__label">Позвонить</span><span class="btn__num">{y.phones[0]}</span></a>
+              </div>
+            </li>
+          ))}
+          <li class="yard yard--all" data-reveal>
+            <a href="/punkty-priema/"><b>Все площадки на карте</b><span>Схема, адреса и телефоны</span></a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <Footer />
+
+  <dialog class="modal" id={modalId} aria-labelledby={`${modalId}-title`} closedby="any">
+    <button class="modal__close" type="button" data-close aria-label="Закрыть">×</button>
+    <h2 id={`${modalId}-title`}>{form.title}</h2>
+    <p>{plain(form.text)}</p>
+    <LeadForm id={`${m.slug}-modal-form`} variant={form.variant} submit={form.submit} goal={form.goal} service={m.nav} />
+    <p class="modal__alt">Быстрее по телефону: <a href={site.phone.href} data-goal="phone">{site.phone.text}</a></p>
+  </dialog>
+</Base>

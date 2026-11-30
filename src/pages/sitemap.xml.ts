@@ -2,12 +2,13 @@
 import site from '../data/site.json';
 import yards from '../data/yards.json';
 import services from '../data/services.json';
+import { publishedMaterials } from '../data/materials';
 
 export function GET() {
   const paths = [
     '/',
     '/tseny',
-    '/priem-kabelya',
+    ...publishedMaterials.map((m) => `/${m.slug}`),
     '/punkty-priema/',
     ...yards.filter((y) => 'page' in y && y.page).map((y) => `/punkty-priema/${y.slug}`),
     ...services.map((s) => `/uslugi/${s.slug}`),

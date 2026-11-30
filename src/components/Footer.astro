@@ -2,6 +2,7 @@
 import site from '../data/site.json';
 import yards from '../data/yards.json';
 import services from '../data/services.json';
+import { publishedMaterials } from '../data/materials';
 import LeadForm from './LeadForm.astro';
 const r = site.requisites;
 const req = r.inn
@@ -36,7 +37,7 @@ const req = r.inn
       {services.map((s) => <a href={`/uslugi/${s.slug}`}>{s.nav}</a>)}
       <h2 class="foot__next">Сайт</h2>
       <a href="/tseny">Цены</a>
-      <a href="/priem-kabelya">Приём кабеля</a>
+      {publishedMaterials.map((m) => <a href={`/${m.slug}`}>{m.nav}</a>)}
       <a href="/kalkulyator">Калькулятор</a>
       <a href="/punkty-priema/">Пункты приёма</a>
       <a href="/about">О компании</a>

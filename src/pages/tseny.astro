@@ -12,6 +12,7 @@ import Footer from '../components/Footer.astro';
 import site from '../data/site.json';
 import yards from '../data/yards.json';
 import { route } from '../data/map';
+import { materialHref } from '../data/materials';
 import { prices, rub, updatedText, updatedISO } from '../data/prices';
 
 const path = '/tseny';
@@ -104,7 +105,7 @@ const ld = [
                 <tbody>
                   {g.rows.map((r) => (
                     <tr class={typeof r.price === 'number' ? undefined : 'is-muted'}>
-                      <th scope="row">{/кабел/i.test(r.name) ? <a href="/priem-kabelya">{r.name}</a> : r.name}</th>
+                      <th scope="row">{materialHref(r) ? <a href={materialHref(r)}>{r.name}</a> : r.name}</th>
                       <td>{typeof r.price === 'number'
                         ? <><b>{rub(r.price)}</b> {r.unit}</>
                         : r.price === 'договорная'

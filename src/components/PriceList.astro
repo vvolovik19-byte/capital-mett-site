@@ -3,6 +3,7 @@
 // Цены берутся из prices.json, который автоматически обновляется из Excel-файла.
 // tone="white" — для белого фона (на главной перед блоком площадок, у которого серый фон).
 import { prices, rub, updatedText, updatedISO } from '../data/prices';
+import { materialHref } from '../data/materials';
 interface Props { title: string; tone?: 'concrete' | 'white'; id?: string }
 const { title, tone = 'concrete', id = 'ceny' } = Astro.props;
 const groups = [...new Set(prices.map((p) => p.category))].map((c) => ({ name: c, rows: prices.filter((p) => p.category === c) }));
@@ -21,7 +22,7 @@ const groups = [...new Set(prices.map((p) => p.category))].map((c) => ({ name: c
             <tbody>
               {g.rows.map((r) => (
                 <tr class={typeof r.price === 'number' ? undefined : 'is-muted'}>
-                  <th scope="row">{/кабел/i.test(r.name) ? <a href="/priem-kabelya">{r.name}</a> : r.name}</th>
+                  <th scope="row">{materialHref(r) ? <a href={materialHref(r)}>{r.name}</a> : r.name}</th>
                   <td>{typeof r.price === 'number' ? <><b>{rub(r.price)}</b> {r.unit}</> : r.price}</td>
                 </tr>
               ))}
