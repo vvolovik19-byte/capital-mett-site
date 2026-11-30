@@ -5,7 +5,7 @@
 // подходящие под match (регулярное выражение по названию или категория). Новая позиция в Excel
 // появится на странице сама.
 // В текстах можно писать: {phone}, {yards}, {hours}, {date}, {price:Позиция}, {kg:Позиция} (цена за тонну → за кг),
-// {mul:Позиция:15} (цена × 15), {wasteLicense}, ссылки вида [текст](/адрес).
+// {mul:Позиция:15} (цена × 15), ссылки вида [текст](/адрес).
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Steps from '../components/Steps.astro';
@@ -28,14 +28,12 @@ const tel = (p: string) => 'tel:+' + p.replace(/\D/g, '');
 
 const priceOf = (name: string) => prices.find((p) => p.name === name && typeof p.price === 'number');
 const perKg = (p: Price) => (p.unit === '₽/т' ? (p.price as number) / 1000 : (p.price as number));
-const lic = (site.requisites as Record<string, any>).wasteLicense as string | null;
 
 // Подстановки в текстах. Если позиции нет в прайсе (или цена не числом) — «по звонку», чтобы фраза не ломалась.
 const tokens = (s: string) => s
   .replaceAll('{yards}', String(yards.length))
   .replaceAll('{hours}', site.hours)
   .replaceAll('{date}', updatedText)
-  .replaceAll('{wasteLicense}', lic ? `№ ${lic}` : 'номер добавим после получения')
   .replace(/\{price:([^}]+)\}/g, (_, n) => { const p = priceOf(n); return p ? `${rub(p.price as number)} ${p.unit}` : 'по звонку'; })
   .replace(/\{kg:([^}]+)\}/g, (_, n) => { const p = priceOf(n); return p ? `${rub(perKg(p))} ₽/кг` : 'по звонку'; })
   .replace(/\{mul:([^}:]+):([\d.]+)\}/g, (_, n, k) => { const p = priceOf(n); return p ? `${rub(Math.round(perKg(p) * Number(k)))} ₽` : 'сумму назовём по звонку'; });
