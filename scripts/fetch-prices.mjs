@@ -92,11 +92,14 @@ try {
 
 const current = JSON.parse(readFileSync(OUT, 'utf8'));
 if (!errors.length && !PRICES_ALLOW_JUMP) {
-  const old = new Map(current.rows.map((r) => [r[1], r[2]]));
-  for (const [, name, price] of rows) {
-    const was = old.get(name);
-    if (typeof was === 'number' && typeof price === 'number' && (price / was > MAX_JUMP || was / price > MAX_JUMP)) {
-      errors.push(`«${name}»: цена изменилась с ${was} до ${price} — больше чем в ${MAX_JUMP} раза. Если это не опечатка, запустите обновление вручную с галочкой «Разрешить резкое изменение цен».`);
+  // Сравниваем цену за килограмм: переход с ₽/кг на ₽/т (8,5 ₽/кг → 8000 ₽/т) — не скачок
+  const perKg = (p, u) => (u === '₽/т' ? p / 1000 : p);
+  const old = new Map(current.rows.map((r) => [r[1], r]));
+  for (const [, name, price, unit] of rows) {
+    const [, , was, wasUnit] = old.get(name) ?? [];
+    if (typeof was === 'number' && typeof price === 'number') {
+      const a = perKg(was, wasUnit), b = perKg(price, unit);
+      if (b / a > MAX_JUMP || a / b > MAX_JUMP) errors.push(`«${name}»: цена изменилась с ${was} ${wasUnit} до ${price} ${unit} — больше чем в ${MAX_JUMP} раза. Если это не опечатка, запустите обновление вручную с галочкой «Разрешить резкое изменение цен».`);
     }
   }
 }
