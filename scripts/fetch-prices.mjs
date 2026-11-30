@@ -9,7 +9,7 @@ import { readSheet } from './read-xlsx.mjs';
 const OUT = new URL('../src/data/prices.json', import.meta.url);
 const HEADERS = ['Категория', 'Позиция', 'Цена', 'Единица', 'На главной'];
 const UNITS = ['₽/кг', '₽/т'];
-const WORDS = ['договорная', 'не принимаем'];
+const WORDS = ['договорная', 'не принимаем', 'временно не принимаем'];
 const MIN_ROWS = 10;        // меньше строк — файл, скорее всего, обрезан
 const MAX_JUMP = 3;         // цена изменилась больше чем в 3 раза — похоже на опечатку
 const BOARD = JSON.parse(readFileSync(new URL('../src/data/calculator.json', import.meta.url), 'utf8')).board ?? [];
@@ -67,7 +67,7 @@ try {
       const price = parsePrice(rawPrice);
       const feat = String(rawFeat).toLowerCase();
       let unit = String(rawUnit);
-      if (price === null) errors.push(`${at} («${name}»): в «Цене» должно быть число либо слова «договорная» или «не принимаем». Сейчас: «${rawPrice}»`);
+      if (price === null) errors.push(`${at} («${name}»): в «Цене» должно быть число либо слова «договорная», «не принимаем» или «временно не принимаем». Сейчас: «${rawPrice}»`);
       else if (typeof price === 'number') {
         if (!(price > 0)) errors.push(`${at} («${name}»): цена должна быть больше нуля`);
         if (!UNITS.includes(unit)) errors.push(`${at} («${name}»): «Единица» должна быть ${UNITS.join(' или ')}. Сейчас: «${unit}»`);
