@@ -104,7 +104,7 @@ const ld = [
                 <tbody>
                   {g.rows.map((r) => (
                     <tr class={typeof r.price === 'number' ? undefined : 'is-muted'}>
-                      <th scope="row">{r.name}</th>
+                      <th scope="row">{/кабел/i.test(r.name) ? <a href="/priem-kabelya">{r.name}</a> : r.name}</th>
                       <td>{typeof r.price === 'number'
                         ? <><b>{rub(r.price)}</b> {r.unit}</>
                         : r.price === 'договорная'

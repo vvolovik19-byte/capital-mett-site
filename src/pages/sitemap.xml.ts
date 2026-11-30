@@ -7,6 +7,7 @@ export function GET() {
   const paths = [
     '/',
     '/tseny',
+    '/priem-kabelya',
     '/punkty-priema/',
     ...yards.filter((y) => 'page' in y && y.page).map((y) => `/punkty-priema/${y.slug}`),
     ...services.map((s) => `/uslugi/${s.slug}`),
