@@ -17,10 +17,15 @@ import Terms from './Terms.astro';
   </div>
   <div class="wrap hero__in">
     <h1 class="hero__title">
-      <span class="hero__title-main">Приём металлолома,</span>
+      <span class="hero__title-main">Приём металлолома</span>
       <span class="hero__title-rest">макулатуры и пластика в&nbsp;Москве и&nbsp;Московской области</span>
     </h1>
-    <p class="hero__lead">Чёрный и цветной лом от 10 кг. 7 площадок в Подмосковье, работаем с 8:00 до 20:00. Вывезем с объекта бесплатно — партии от 500 кг.</p>
+    {/* Три коротких факта вместо абзаца. «От 10 кг» и часы работы не дублируем — они в полосе условий (Terms) сразу под табло */}
+    <ul class="hero__facts">
+      <li><b>7 площадок</b><span>в&nbsp;Подмосковье, без выходных</span></li>
+      <li><b>Бесплатный вывоз</b><span>с&nbsp;объекта, партии от&nbsp;500&nbsp;кг</span></li>
+      <li><b>Оценим по&nbsp;фото</b><span>пришлите в&nbsp;Telegram или WhatsApp</span></li>
+    </ul>
     <div class="hero__actions">
       <a class="btn btn--accent btn--big" href={site.phone.href} data-goal="phone">
         <span class="btn__label">Позвонить</span><span class="btn__num">{site.phone.text}</span>
