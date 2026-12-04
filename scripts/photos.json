@@ -1,0 +1,33 @@
+{
+  "_comment": "Откуда брать фото для сайта. Скрипт scripts/fetch-photos.mjs скачивает каждое фото, ужимает до width по ширине, сохраняет в webp по пути out (от папки public). Уже скачанные файлы пропускает. Запускается автоматикой GitHub «Фото для сайта» при правке этого файла. Источники: карточки площадок в Яндекс Картах (фото загружены компанией) и старый сайт capital-mett.com. Оригиналы этих фото лежат на Яндекс Диске в папке «Капитал Метт - фото площадок».",
+  "photos": [
+    { "out": "images/ploshchadki/istra-1.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/6375058/2a00000182d96c18f1d9088ae062d5c2fafe/orig" },
+    { "out": "images/ploshchadki/istra-2.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/5499862/2a00000182d96ccc877bb9c8668648e36071/orig" },
+    { "out": "images/ploshchadki/istra-3.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/6446898/2a00000182d96e507646cef6dc1f5ba5ce38/orig" },
+    { "out": "images/ploshchadki/istra-4.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/5272526/2a00000182d96bf0e76c2bdb1919bbfa801c/orig" },
+    { "out": "images/ploshchadki/odintsovo-zheleznodorozhnaya-1.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/10456159/2a0000018ab982c6f26ec3233dfe87461b09/orig" },
+    { "out": "images/ploshchadki/odintsovo-zheleznodorozhnaya-2.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/11419181/2a0000019387ec0b657e13de6255b7598994/orig" },
+    { "out": "images/ploshchadki/odintsovo-zheleznodorozhnaya-3.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/6529816/2a00000181fc933f8d58de11c36c6590387d/orig" },
+    { "out": "images/ploshchadki/odintsovo-yuzhnaya-1.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/4234174/2a000001825aa8657c44c1b4998c65ea06f3/orig" },
+    { "out": "images/ploshchadki/odintsovo-yuzhnaya-2.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/6159907/2a000001825aa967003a57033baaab9f032a/orig" },
+    { "out": "images/ploshchadki/odintsovo-yuzhnaya-3.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/4335885/2a000001825aa8d3ec9631fc7c0b0818230a/orig" },
+    { "out": "images/ploshchadki/pavlovskij-posad-1.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/9663145/2a000001893fa2b08d473691dcc8f855af77/orig" },
+    { "out": "images/ploshchadki/pavlovskij-posad-2.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/9709783/2a000001893fa2ca79a71e002a2317a0e742/orig" },
+    { "out": "images/ploshchadki/pavlovskij-posad-3.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/9709783/2a000001893fa308c8db37ee1a24882f3f1a/orig" },
+    { "out": "images/ploshchadki/pavlovskij-posad-4.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/9707320/2a000001893fa2f05fab9ae1dc2687555501/orig" },
+    { "out": "images/ploshchadki/vorovskogo-1.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/9368060/2a00000189925d1ed8a1d2a1a3a1dd6fbed0/orig" },
+    { "out": "images/ploshchadki/vorovskogo-2.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/7668046/2a00000189925f76a50fa0d3ad22de50336b/orig" },
+    { "out": "images/ploshchadki/vorovskogo-3.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/9749133/2a00000189925fed70ca992fc3e052999c74/orig" },
+    { "out": "images/ploshchadki/shchelkovo-1.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/10156117/2a0000018b23ac6eb1b4f192b65a6599e0d7/orig" },
+    { "out": "images/ploshchadki/shchelkovo-2.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/10845257/2a0000018b23ac3ba7d7b6bd4a9286c19412/orig" },
+    { "out": "images/ploshchadki/shchelkovo-3.webp", "width": 1280, "url": "https://avatars.mds.yandex.net/get-altay/10647561/2a0000018b23abe62d6e59e83e4ab9ecc69f/orig" },
+    { "out": "images/tekhnika/manipulyator-1.webp", "width": 1280, "url": "https://capital-mett.com/images/manipulyator_1.webp" },
+    { "out": "images/tekhnika/manipulyator-2.webp", "width": 1280, "url": "https://capital-mett.com/images/manipulyator_2.webp" },
+    { "out": "images/tekhnika/manipulyator-3.webp", "width": 1280, "url": "https://capital-mett.com/images/manipulyator_3.webp" },
+    { "out": "images/tekhnika/manipulyator-4.webp", "width": 1280, "url": "https://capital-mett.com/images/manipulyator_4.webp" },
+    { "out": "images/tekhnika/manipulyator-5.webp", "width": 1280, "url": "https://capital-mett.com/images/manipulyator_5.webp" },
+    { "out": "images/tekhnika/manipulyator-6.webp", "width": 1280, "url": "https://capital-mett.com/images/manipulyator_6.webp" },
+    { "out": "images/tekhnika/manipulyator-7.webp", "width": 1280, "url": "https://capital-mett.com/images/manipulyator_7.webp" },
+    { "out": "images/tekhnika/manipulyator-8.webp", "width": 1280, "url": "https://capital-mett.com/images/manipulyator_8.webp" }
+  ]
+}

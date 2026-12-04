@@ -1,0 +1,38 @@
+# Фото для сайта: при правке scripts/photos.json (в любой ветке) скачивает новые фото
+# в public/images/ и сохраняет их коммитом в ту же ветку. Вручную — кнопкой Run workflow.
+name: Фото для сайта
+
+on:
+  push:
+    paths:
+      - scripts/photos.json
+      - scripts/fetch-photos.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Скачать и ужать фото
+        run: |
+          npm i --no-save --no-package-lock sharp
+          node scripts/fetch-photos.mjs
+      - name: Сохранить фото в репозиторий
+        run: |
+          git add public/images
+          if git diff --cached --quiet; then echo "Новых фото нет"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Фото площадок и техники (скачаны автоматикой из scripts/photos.json)"
+          git push
