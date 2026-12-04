@@ -23,9 +23,18 @@
       ],
       "howToFind": null,
       "photos": [
-        "Въезд на площадку",
-        "Весы",
-        "Вывеска с дороги"
+        {
+          "src": "/images/ploshchadki/istra-1.webp",
+          "alt": "Въезд на площадку в Истре"
+        },
+        {
+          "src": "/images/ploshchadki/istra-3.webp",
+          "alt": "Весы на площадке в Истре"
+        },
+        {
+          "src": "/images/ploshchadki/istra-4.webp",
+          "alt": "Склад на площадке в Истре"
+        }
       ]
     }
   },
@@ -55,9 +64,18 @@
       ],
       "howToFind": null,
       "photos": [
-        "Въезд на площадку",
-        "Весы",
-        "Вывеска с дороги"
+        {
+          "src": "/images/ploshchadki/odintsovo-zheleznodorozhnaya-1.webp",
+          "alt": "Площадка на Железнодорожной в Одинцове"
+        },
+        {
+          "src": "/images/ploshchadki/odintsovo-zheleznodorozhnaya-2.webp",
+          "alt": "Алюминиевый лом на площадке в Одинцове"
+        },
+        {
+          "src": "/images/ploshchadki/odintsovo-zheleznodorozhnaya-3.webp",
+          "alt": "Макулатура на площадке в Одинцове"
+        }
       ]
     }
   },
@@ -86,9 +104,18 @@
       ],
       "howToFind": null,
       "photos": [
-        "Въезд на площадку",
-        "Весы",
-        "Вывеска с дороги"
+        {
+          "src": "/images/ploshchadki/odintsovo-yuzhnaya-1.webp",
+          "alt": "Вывеска и весы на площадке на Южной в Одинцове"
+        },
+        {
+          "src": "/images/ploshchadki/odintsovo-yuzhnaya-2.webp",
+          "alt": "Весы на площадке на Южной в Одинцове"
+        },
+        {
+          "src": "/images/ploshchadki/odintsovo-yuzhnaya-3.webp",
+          "alt": "Офис на площадке на Южной в Одинцове"
+        }
       ]
     }
   },
@@ -116,9 +143,18 @@
       ],
       "howToFind": null,
       "photos": [
-        "Въезд на площадку",
-        "Весы",
-        "Вывеска с дороги"
+        {
+          "src": "/images/ploshchadki/pavlovskij-posad-1.webp",
+          "alt": "Вывеска площадки в Павловском Посаде"
+        },
+        {
+          "src": "/images/ploshchadki/pavlovskij-posad-2.webp",
+          "alt": "Весы на площадке в Павловском Посаде"
+        },
+        {
+          "src": "/images/ploshchadki/pavlovskij-posad-3.webp",
+          "alt": "Металлолом на площадке в Павловском Посаде"
+        }
       ]
     }
   },
@@ -176,9 +212,18 @@
       ],
       "howToFind": null,
       "photos": [
-        "Въезд на площадку",
-        "Весы",
-        "Вывеска с дороги"
+        {
+          "src": "/images/ploshchadki/vorovskogo-1.webp",
+          "alt": "Въезд на площадку в посёлке Воровского"
+        },
+        {
+          "src": "/images/ploshchadki/vorovskogo-2.webp",
+          "alt": "Весы на площадке в посёлке Воровского"
+        },
+        {
+          "src": "/images/ploshchadki/vorovskogo-3.webp",
+          "alt": "Офис на площадке в посёлке Воровского"
+        }
       ]
     }
   },
@@ -206,9 +251,18 @@
       ],
       "howToFind": null,
       "photos": [
-        "Въезд на площадку",
-        "Весы",
-        "Вывеска с дороги"
+        {
+          "src": "/images/ploshchadki/shchelkovo-1.webp",
+          "alt": "Въезд на площадку в Щёлкове"
+        },
+        {
+          "src": "/images/ploshchadki/shchelkovo-2.webp",
+          "alt": "Весы на площадке в Щёлкове"
+        },
+        {
+          "src": "/images/ploshchadki/shchelkovo-3.webp",
+          "alt": "Площадка в Щёлкове"
+        }
       ]
     }
   }

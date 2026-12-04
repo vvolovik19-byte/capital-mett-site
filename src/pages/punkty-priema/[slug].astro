@@ -121,7 +121,10 @@ const ld = [
           <p class={pg.howToFind ? undefined : 'todo'}>{pg.howToFind ?? 'Здесь будет ваш текст: ориентиры, с какой стороны въезд, как проехать грузовой машине.'}</p>
         </div>
         <ul class="find__photos">
-          {pg.photos.map((t) => <li class="ph ph--wide"><span>Фото: {t}</span></li>)}
+          {/* Фото: { src, alt } — настоящий снимок; строка — подписанная рамка-заглушка */}
+          {pg.photos.map((p: string | { src: string; alt: string }) => typeof p === 'string'
+            ? <li class="ph ph--wide"><span>Фото: {p}</span></li>
+            : <li class="ph ph--wide ph--img"><img src={p.src} alt={p.alt} loading="lazy" decoding="async" /></li>)}
         </ul>
       </div>
     </section>
