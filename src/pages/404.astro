@@ -1,0 +1,102 @@
+---
+// Страница «не найдено»: после сборки — dist/404.html. На хостинге её отдаёт ErrorDocument в public/.htaccess,
+// GitHub Pages подхватывает 404.html сам. В поиск не попадает (noindex) и в карту сайта не входит.
+// Задача — вернуть человека к ценам, площадкам и телефону: после переезда сюда будут попадать со старых ссылок.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import PriceBoard from '../components/PriceBoard.astro';
+import Chat from '../components/Chat.astro';
+import Footer from '../components/Footer.astro';
+import site from '../data/site.json';
+import yards from '../data/yards.json';
+import services from '../data/services.json';
+
+const links = [
+  { href: '/tseny', title: 'Цены на лом', text: 'Весь прайс по чёрному и цветному металлу, макулатуре и пластику' },
+  { href: '/punkty-priema/', title: 'Пункты приёма', text: '7 площадок в Подмосковье: адреса, телефоны, карта' },
+  { href: '/#kalkulyator', title: 'Калькулятор', text: 'Прикиньте сумму за лом до поездки на площадку' },
+];
+// Короткие подписи к услугам: на телефоне плитки узкие, полные тексты карточек не помещаются
+const serviceText: Record<string, string> = {
+  samovyvoz: 'Заберём лом с вашего объекта, бесплатно от 500 кг',
+  'demontazh-metallokonstruktsij': 'Разберём и вывезем металлоконструкции',
+  'arenda-tekhniki-i-oborudovaniya': 'Газель и Камаз мультилифт с водителем',
+};
+links.push(...services.map((s) => ({ href: `/uslugi/${s.slug}`, title: s.nav, text: serviceText[s.slug] ?? s.card.title })));
+---
+<Base page="404" path="/404" title="Страница не найдена | Капитал Метт" description="Такой страницы на сайте Капитал Метт нет. Цены на лом, адреса площадок и телефон — на главной." noindex>
+  <Header />
+  <main id="main">
+    <section class="hero hero--yard hero--404">
+      <div class="hero__media" aria-hidden="true">
+        <svg class="hero__steel" preserveAspectRatio="none">
+          <filter id="steel" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.75" numOctaves="3" seed="11" />
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.55 0 0 0 -0.12" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#steel)" />
+        </svg>
+        <div class="hero__sheen hero__sheen--steel"></div>
+      </div>
+      <div class="wrap hero__in nf">
+        <div class="nf__text">
+          <p class="nf__code"><span>Ошибка</span> 404</p>
+          <h1 class="hero__title"><span class="hero__title-main">Такой страницы нет</span></h1>
+          <p class="hero__lead">Возможно, адрес устарел: мы обновили сайт, и часть страниц переехала. Цены, площадки и услуги — ниже, а быстрее всего всё подскажут по телефону.</p>
+          <div class="hero__actions">
+            <a class="btn btn--accent btn--big" href="/">На главную</a>
+            <a class="btn btn--line-light btn--big" href={site.phone.href} data-goal="phone">
+              <span class="btn__label">Позвонить</span><span class="btn__num">{site.phone.text}</span>
+            </a>
+            <Chat variant="dark" />
+          </div>
+        </div>
+        <div class="nf__scale" aria-hidden="true">
+          <span class="nf__scale-label">Вес нетто</span>
+          <span class="nf__scale-value">0,000</span>
+          <span class="nf__scale-unit">т · страница не найдена</span>
+        </div>
+      </div>
+      <PriceBoard allHref="/tseny" />
+    </section>
+
+    <section class="section section--tight">
+      <div class="wrap">
+        <header class="section__head">
+          <h2>Куда перейти</h2>
+          <p>Самые нужные разделы сайта.</p>
+        </header>
+        <ul class="tiles tiles--text tiles--links">
+          {links.map((l, i) => (
+            <li>
+              <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div><h3><a href={l.href}>{l.title}</a></h3><p>{l.text}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--tight section--concrete">
+      <div class="wrap">
+        <header class="section__head">
+          <h2>Площадки</h2>
+          <p>С 8:00 до 20:00 без выходных, Одинцово (Южная) — круглосуточно.</p>
+        </header>
+        <ul class="tiles tiles--text tiles--links">
+          {yards.map((y, i) => (
+            <li>
+              <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div><h3><a href={`/punkty-priema/${y.slug}`}>{y.name}</a></h3><p>{y.address}</p></div>
+            </li>
+          ))}
+          <li class="tiles__wide">
+            <span aria-hidden="true">→</span>
+            <div><h3><a href="/punkty-priema/">Все площадки на карте</a></h3><p>Выберите ближайшую</p></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>

@@ -2,6 +2,9 @@
 Options -MultiViews
 RewriteEngine On
 
+# Страница «не найдено» в стиле сайта (src/pages/404.astro)
+ErrorDocument 404 /404.html
+
 # Служебный список файлов автоматической выкладки — из браузера не открывается
 <Files ".ftp-deploy-sync-state.json">
   Require all denied
