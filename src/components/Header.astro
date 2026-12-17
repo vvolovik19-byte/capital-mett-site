@@ -38,7 +38,9 @@ const logoW = vb ? Math.round((40 * Number(vb[1])) / Number(vb[2])) : undefined;
         : <a href={n.href}>{n.text}</a>)}
     </nav>
     <div class="head__mobile">
-      <Chat variant="chip" label={false} />
+      <a class="head__call" href={site.phone.href} data-goal="phone" aria-label={`Позвонить: ${site.phone.text}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" /></svg>
+      </a>
       <button class="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Меню">
         <span></span><span></span><span></span>
       </button>
