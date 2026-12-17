@@ -25,6 +25,18 @@ document.addEventListener('click', (e) => {
   if (el) goal(el.dataset.goal);
 });
 
+/* Нижняя панель на телефоне: показываем, когда первый экран ушёл из вида */
+const dock = $('.dock');
+if (dock) {
+  const hero = $('.hero .hero__actions') || $('.hero'); // кнопки первого экрана со звонком
+  if (hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => dock.classList.toggle('is-on', !e.isIntersecting), { rootMargin: '-57px 0px 0px 0px' }).observe(hero);
+  } else {
+    const onScroll = () => dock.classList.toggle('is-on', scrollY > 300);
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+}
+
 /* Окна заявки открываются только по нажатию: data-open="id окна".
    data-machine на кнопке сразу выбирает машину в форме аренды. */
 document.addEventListener('click', (e) => {

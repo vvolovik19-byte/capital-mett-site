@@ -103,7 +103,9 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 .hero .chat--dark .chat__btn { padding: 15px 20px 15px 14px; font-size: 1rem; border-color: rgba(255, 255, 255, 0.45); }
 
 /* Бургер и выезжающее меню */
-.head__mobile { display: none; align-items: center; gap: 8px; }
+.head__mobile { display: none; align-items: center; gap: 4px; }
+.head__call { display: grid; place-items: center; width: 44px; height: 44px; color: var(--accent); }
+.head__call svg { width: 22px; height: 22px; fill: currentColor; }
 .burger { display: grid; align-content: center; gap: 6px; width: 44px; height: 44px; padding: 0 10px; border: 0; background: none; }
 .burger span { display: block; height: 2px; background: var(--graphite); transition: transform 0.2s, opacity 0.2s; }
 .burger.is-open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
@@ -441,6 +443,7 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero__sheen, .modal[open] { animation: none; }
+  .dock { transition: none; }
   [data-reveal] { transition: none; }
 }
 
@@ -464,8 +467,10 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 
 /* Телефон */
 @media (max-width: 760px) {
-  :root { --head-h: 96px; }
-  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  /* На телефоне шапка — только логотип, трубка и меню; мессенджеры и звонок — в нижней панели */
+  :root { --head-h: 57px; }
+  body { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+  .topline { display: none; }
   .topline__link, .topline .btn { display: none; }
   .topline__in { justify-content: space-between; min-height: 36px; }
   .topline__open { order: -1; margin-right: 0; }
@@ -482,7 +487,6 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
   .pricelist th, .pricelist td, .pricelist summary { padding-inline: 14px; }
   .hero .chat--dark { display: grid; grid-template-columns: 1fr 1fr; }
   .hero .chat--dark .chat__btn { justify-content: center; padding: 11px 12px; }
-  .hero--yard .hero__actions .btn--accent { display: flex; }
   .photo-ask .chat, .channel .btn { width: 100%; }
   .photo-ask .chat__btn { flex: 1; justify-content: center; }
   .pv button { display: none; }
@@ -495,7 +499,6 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
   .hero__facts span { font-size: 0.875rem; }
   .hero__actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .hero__actions .btn { padding: 13px 16px; }
-  .hero__actions .btn--accent { display: none; } /* звонок — в нижней панели */
   .board__list { grid-template-columns: 1fr; }
   .board__cell, .board__cell:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 0; border-left: 0; border-top: 1px solid var(--line-dark); }
   .board__cell:first-child { border-top: 0; }
@@ -541,14 +544,17 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 
   .dock {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-    display: grid; grid-template-columns: 1.5fr; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-    background: var(--white); border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: 1.4fr; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px;
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--line);
+    transition: transform 0.25s ease, visibility 0.25s;
   }
-  .dock a { display: grid; place-items: center; height: 50px; border-radius: 3px; font-weight: 700; text-decoration: none; }
-  .dock__call { background: var(--accent); color: var(--white); }
-  .dock__chat { border: 1px solid var(--graphite); font-size: 0.9063rem; }
-  .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  /* Панель появляется, когда первый экран (с кнопкой звонка) ушёл вверх — см. site.js */
+  .js .dock:not(.is-on) { transform: translateY(100%); visibility: hidden; }
+  .dock a { display: grid; place-items: center; height: 44px; border-radius: 3px; font-weight: 600; font-size: 0.9375rem; text-decoration: none; }
+  .dock__call { background: var(--accent); color: var(--white); font-weight: 700; }
+  .dock__chat { border: 1px solid var(--line); color: var(--ink-2); font-size: 0.875rem; }
+  .toast { bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
 
 /* ===== Страницы услуг (самовывоз, демонтаж, аренда техники) ===== */
