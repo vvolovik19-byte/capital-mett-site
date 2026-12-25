@@ -23,6 +23,8 @@ export const shortName = (name: string) => (calc.shortNames as Record<string, st
 export const categoryName = (c: string) => (calc.categoryNames as Record<string, string>)[c] ?? c;
 
 export const rub = (n: number) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(n);
+// Цена в пересчёте на килограмм (в Excel чёрный лом и макулатура — за тонну)
+export const perKg = (p: Price) => (p.unit === '₽/т' ? (p.price as number) / 1000 : (p.price as number));
 export const updatedText = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
   .format(new Date(raw.updated + 'T12:00:00')).replace(' г.', '');
 export const updatedISO = raw.updated;

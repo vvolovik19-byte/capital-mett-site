@@ -1,0 +1,11 @@
+---
+// Плитки видов сырья: название, цена из Excel, ссылка на страницу. Вся плитка — ссылка.
+// На главной — все виды (блок «Что вы хотите сдать?»), внизу страниц сырья — соседи и ссылка на прайс (all).
+import type { Tile } from '../data/materials';
+interface Props { items: Tile[]; all?: boolean }
+const { items, all = false } = Astro.props;
+---
+<ul class:list={['mtiles', all && 'mtiles--4']}>
+  {items.map((t) => <li><a href={t.href}><b>{t.text}</b><span>{t.price}</span></a></li>)}
+  {all && <li class="mtiles__all"><a href="/tseny"><b>Весь прайс</b><span>все цены на одной странице</span></a></li>}
+</ul>

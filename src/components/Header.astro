@@ -2,13 +2,17 @@
 import { existsSync, readFileSync } from 'node:fs';
 import site from '../data/site.json';
 import services from '../data/services.json';
-import { publishedMaterials } from '../data/materials';
+import yards from '../data/yards.json';
+import { acceptGroups, ACCEPT_HREF, ACCEPT_TITLE } from '../data/materials';
 import Chat from './Chat.astro';
-const nav = [
-  { href: '/tseny', text: 'Цены', sub: [{ href: '/tseny', text: 'Все цены' }, ...publishedMaterials.map((m) => ({ href: `/${m.slug}`, text: m.nav }))] },
-  { href: '/#uslugi', text: 'Услуги', sub: services.map((s) => ({ href: `/uslugi/${s.slug}`, text: s.nav })) },
-  { href: '/#ploshchadki', text: 'Площадки' },
-  { href: '/#kalkulyator', text: 'Калькулятор' },
+type Link = { href: string; text: string };
+type Item = Link & { id?: string; groups?: { title: string; items: Link[] }[]; sub?: Link[] };
+// Разделы и подписи видов сырья берутся из materials.json (поля group и short) — здесь их не перечисляем
+const nav: Item[] = [
+  { id: 'accept', href: ACCEPT_HREF, text: ACCEPT_TITLE, groups: acceptGroups },
+  { href: '/tseny', text: 'Цены' },
+  { id: 'uslugi', href: '/#uslugi', text: 'Вывоз и услуги', sub: services.map((s) => ({ href: `/uslugi/${s.slug}`, text: s.nav })) },
+  { id: 'yards', href: '/punkty-priema/', text: 'Площадки', sub: [{ href: '/punkty-priema/', text: 'Все площадки на карте' }, ...yards.map((y) => ({ href: `/punkty-priema/${y.slug}`, text: y.name }))] },
   { href: '/about', text: 'О компании' },
 ];
 const logo = existsSync('public/images/logo3.svg') ? '/images/logo3.svg' : null;
@@ -33,8 +37,26 @@ const logoW = vb ? Math.round((40 * Number(vb[1])) / Number(vb[2])) : undefined;
         : <><span class="logo__mark" aria-hidden="true"></span><span class="logo__text">Капитал Метт</span></>}
     </a>
     <nav class="nav" aria-label="Основное меню">
-      {nav.map((n) => n.sub
-        ? <div class="nav__group"><a class="nav__top" href={n.href}>{n.text}</a><div class="nav__sub">{n.sub.map((c) => <a href={c.href}>{c.text}</a>)}</div></div>
+      {/* Мышью раздел открывается при наведении, с клавиатуры и пальцем — кнопкой-стрелкой (site.js) */}
+      {nav.map((n) => n.id
+        ? (
+          <div class:list={['nav__group', n.groups && 'nav__group--wide']} data-nav-group>
+            <a href={n.href}>{n.text}</a>
+            <button class="nav__toggle" type="button" aria-expanded="false" aria-controls={`nav-${n.id}`} aria-label={`${n.text}: открыть список`}></button>
+            <div class:list={['nav__sub', n.groups && 'nav__sub--wide']} id={`nav-${n.id}`}>
+              {n.groups?.map((g) => (
+                <div class="nav__col">
+                  <p>{g.title}</p>
+                  <ul>{g.items.map((c) => <li><a href={c.href}>{c.text}</a></li>)}</ul>
+                </div>
+              ))}
+              {n.groups && (
+                <p class="nav__ask">Не знаете, что у вас? Пришлите фото в <a href={site.chat.telegram} target="_blank" rel="noopener" data-goal="telegram">Telegram</a> или <a href={site.chat.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">WhatsApp</a></p>
+              )}
+              {n.sub?.map((c) => <a href={c.href}>{c.text}</a>)}
+            </div>
+          </div>
+        )
         : <a href={n.href}>{n.text}</a>)}
     </nav>
     <div class="head__mobile">
@@ -48,7 +70,25 @@ const logoW = vb ? Math.round((40 * Number(vb[1])) / Number(vb[2])) : undefined;
   </div>
   <div class="drawer" id="drawer" hidden>
     <nav class="wrap drawer__in" aria-label="Меню">
-      {nav.map((n) => <><a href={n.href}>{n.text}</a>{n.sub?.map((c) => <a class="drawer__sub" href={c.href}>{c.text}</a>)}</>)}
+      {nav.map((n) => n.id
+        ? (
+          <>
+            <button class="drawer__toggle" type="button" aria-expanded="false" aria-controls={`drawer-${n.id}`}>{n.text}</button>
+            <div class="drawer__group" id={`drawer-${n.id}`} hidden>
+              {n.groups?.map((g) => (
+                <>
+                  <p>{g.title}</p>
+                  <ul class="drawer__cols">{g.items.map((c) => <li><a href={c.href}>{c.text}</a></li>)}</ul>
+                </>
+              ))}
+              {n.groups && (
+                <p class="drawer__ask">Не знаете, что у вас? Пришлите фото в <a href={site.chat.telegram} target="_blank" rel="noopener" data-goal="telegram">Telegram</a> или <a href={site.chat.whatsapp} target="_blank" rel="noopener" data-goal="whatsapp">WhatsApp</a></p>
+              )}
+              {n.sub && <ul>{n.sub.map((c) => <li><a href={c.href}>{c.text}</a></li>)}</ul>}
+            </div>
+          </>
+        )
+        : <a href={n.href}>{n.text}</a>)}
       <button class="btn btn--accent btn--big" type="button" data-open="order">Заказать вывоз</button>
       <a class="drawer__phone" href={site.phone.href} data-goal="phone">{site.phone.text}</a>
       <Chat variant="button" />

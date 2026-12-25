@@ -1,0 +1,15 @@
+---
+// Блок «Что вы хотите сдать?» на главной. Сюда ведёт пункт меню «Что принимаем» (/#chto-prinimaem).
+import { tiles } from '../data/materials';
+import { updatedText, updatedISO } from '../data/prices';
+import MaterialTiles from './MaterialTiles.astro';
+---
+<section class="section section--tight accept" id="chto-prinimaem">
+  <div class="wrap">
+    <header class="section__head">
+      <h2>Что вы хотите сдать?</h2>
+      <p>Выберите свой металл или вторсырьё: внутри подробный прайс, правила приёма и адреса. Цены на <time datetime={updatedISO}>{updatedText}</time>.</p>
+    </header>
+    <MaterialTiles items={tiles} />
+  </div>
+</section>

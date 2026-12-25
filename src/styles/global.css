@@ -326,7 +326,7 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 
 /* Подвал */
 .foot { background: var(--graphite); color: rgba(255, 255, 255, 0.72); font-size: 0.9063rem; padding-block: clamp(40px, 6vw, 72px); }
-.foot__in { display: grid; grid-template-columns: 1.5fr 1.1fr 1fr 1.2fr; gap: 32px clamp(24px, 4vw, 56px); }
+.foot__in { display: grid; grid-template-columns: 1.5fr 1.2fr 1fr 0.8fr 1.2fr; gap: 32px clamp(20px, 3vw, 44px); }
 .foot__col { display: grid; align-content: start; gap: 10px; }
 .foot h2 { font: 600 0.8438rem/1.2 var(--font-text); letter-spacing: 0; color: var(--white); margin-bottom: 4px; }
 .foot a { text-decoration: none; }
@@ -565,14 +565,58 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 .todo--below { margin-top: 20px; }
 .section--dark .todo { border-color: rgba(255, 255, 255, 0.4); color: rgba(255, 255, 255, 0.7); }
 
-/* Выпадающее меню «Услуги» */
-.nav__group { position: relative; display: flex; }
-.nav__top::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
-.nav__sub { position: absolute; top: 100%; left: -18px; z-index: 5; display: none; min-width: 300px; padding: 8px 0; background: var(--white); border: 1px solid var(--line); box-shadow: 0 16px 32px rgba(28, 31, 34, 0.14); }
-.nav__group:hover .nav__sub, .nav__group:focus-within .nav__sub { display: grid; }
-.nav .nav__sub a { padding: 10px 18px; border: 0; }
+/* Меню с разделами: «Что принимаем» — панель в три колонки, остальные — простой список.
+   Открытием управляет site.js (класс is-open); без JS список открывается при наведении и по Tab. */
+.nav { position: relative; }
+.nav__group { position: relative; display: flex; align-items: center; }
+.nav__group--wide { position: static; }
+.nav__toggle { display: grid; place-items: center; width: 24px; height: 32px; margin-right: -8px; padding: 0; border: 0; background: none; }
+.nav__toggle::before { content: ''; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 0.15s; }
+.nav__toggle[aria-expanded="true"]::before { margin-top: 3px; transform: rotate(-135deg); }
+.nav__sub { position: absolute; top: 100%; right: -18px; z-index: 5; display: none; min-width: 300px; padding: 8px 0; background: var(--white); border: 1px solid var(--line); box-shadow: 0 16px 32px rgba(28, 31, 34, 0.14); }
+.nav__group.is-open .nav__sub { display: grid; }
+html:not(.js) .nav__group:hover .nav__sub, html:not(.js) .nav__group:focus-within .nav__sub { display: grid; }
+.nav .nav__sub a { padding: 10px 18px; }
 .nav .nav__sub a:hover { background: #f4f4f2; color: var(--accent); }
-.drawer__in > a.drawer__sub { padding: 12px 0 12px 18px; font: 500 1rem/1.3 var(--font-text); color: var(--ink-2); }
+.nav__sub :focus-visible, .nav__toggle:focus-visible, .drawer :focus-visible { outline-color: var(--accent); outline-offset: -2px; }
+.nav .nav__sub--wide { right: 0; grid-template-columns: repeat(3, 1fr); width: min(720px, 100vw - 2 * var(--gutter)); padding: 20px 6px 0; }
+.nav__col { padding-bottom: 14px; }
+.nav__col + .nav__col { border-left: 1px solid var(--line); }
+.nav__col p { padding: 0 18px 6px; font-size: 0.8125rem; color: var(--steel); }
+.nav__col a { display: block; }
+.nav__ask { grid-column: 1 / -1; margin-inline: -6px; padding: 14px 24px; background: var(--concrete); }
+.nav .nav__sub .nav__ask a { padding: 0; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.drawer__toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 15px 4px 15px 0; border: 0; border-bottom: 1px solid var(--line); background: none; font: 500 1.125rem/1.2 var(--font-head); text-align: left; }
+.drawer__toggle::after { content: ''; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); transition: transform 0.15s; }
+.drawer__toggle[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(-135deg); }
+.drawer__group { padding: 6px 0 12px; border-bottom: 1px solid var(--line); }
+.drawer__group > p { padding: 10px 0 2px; font-size: 0.8125rem; color: var(--steel); }
+.drawer__group li a { display: block; padding: 11px 0; font-weight: 500; text-decoration: none; }
+.drawer__cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+.drawer__group > .drawer__ask { font-size: 0.9375rem; color: var(--ink-2); }
+.drawer__ask a { font-weight: 600; color: var(--accent); text-underline-offset: 3px; }
+
+/* Плитки видов сырья: на главной («Что вы хотите сдать?») и внизу страниц сырья */
+.mtiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-top-color: var(--graphite); }
+.mtiles--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mtiles a { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; height: 100%; min-height: 124px; padding: 18px 20px; background: var(--white); text-decoration: none; transition: background-color 0.15s; }
+.mtiles a:hover { background: #f4f4f2; }
+.mtiles a:focus-visible { outline-offset: -2px; }
+.mtiles b { font: 500 1.125rem/1.2 var(--font-head); letter-spacing: -0.01em; }
+.mtiles a:hover b { color: var(--accent); }
+.mtiles span { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.mtiles .mtiles__all a { background: var(--accent); color: var(--white); }
+.mtiles .mtiles__all a:hover { background: var(--accent-dark); }
+.mtiles .mtiles__all a:hover b { color: inherit; }
+.mtiles .mtiles__all span { font-weight: 400; font-size: 0.875rem; color: rgba(255, 255, 255, 0.85); }
+.accept { padding-bottom: 0; } /* ниже прайс на том же белом фоне — двойной отступ не нужен */
+@media (max-width: 900px) { .nav { gap: 18px; font-size: 0.875rem; } .nav a { white-space: nowrap; } }
+@media (max-width: 1000px) {
+  .mtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mtiles a { min-height: 92px; gap: 12px; padding: 14px 12px; }
+  .mtiles b { font-size: 1rem; }
+  .mtiles span { font-size: 0.9375rem; }
+}
 .foot h2.foot__next { margin-top: 14px; }
 
 /* Условия: три карточки */
