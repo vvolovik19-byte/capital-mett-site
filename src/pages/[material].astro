@@ -1,22 +1,23 @@
 ---
-// Общий шаблон страниц сырья: /priem-medi, /priem-kabelya, /priem-akkumulyatorov, /priem-makulatury.
+// Общий шаблон страниц сырья: /priem-medi, /priem-chermeta, /priem-kabelya и другие.
 // Тексты — в src/data/materials.json. Это виды сырья, а не услуги, поэтому адреса в корне,
-// а в меню страницы висят под «Ценами». Цены — из Excel: в таблицу попадают строки прайса,
+// а в меню страницы стоят в пункте «Что принимаем». Цены — из Excel: в таблицу попадают строки прайса,
 // подходящие под match (регулярное выражение по названию или категория). Новая позиция в Excel
 // появится на странице сама.
-// В текстах можно писать: {phone}, {yards}, {hours}, {date}, {price:Позиция}, {kg:Позиция} (цена за тонну → за кг),
-// {mul:Позиция:15} (цена × 15), ссылки вида [текст](/адрес).
+// Подстановки цен и ссылок в текстах — src/data/text.ts.
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Steps from '../components/Steps.astro';
 import LeadForm from '../components/LeadForm.astro';
 import Chat from '../components/Chat.astro';
+import MaterialTiles from '../components/MaterialTiles.astro';
 import Footer from '../components/Footer.astro';
 import site from '../data/site.json';
 import yards from '../data/yards.json';
 import { route } from '../data/map';
-import { prices, rub, updatedText, updatedISO, type Price } from '../data/prices';
-import { materials, matches, type Material } from '../data/materials';
+import { prices, perKg, rub, updatedText, updatedISO, type Price } from '../data/prices';
+import { materials, matches, neighbours, ACCEPT_HREF, ACCEPT_TITLE, type Material } from '../data/materials';
+import { esc, plain, priceOf, rich } from '../data/text';
 
 export function getStaticPaths() {
   return materials.map((m) => ({ params: { material: m.slug }, props: { m } }));
@@ -26,29 +27,15 @@ const path = `/${m.slug}`;
 const isPreview = Boolean(import.meta.env.PUBLIC_PREVIEW);
 const tel = (p: string) => 'tel:+' + p.replace(/\D/g, '');
 
-const priceOf = (name: string) => prices.find((p) => p.name === name && typeof p.price === 'number');
-const perKg = (p: Price) => (p.unit === '₽/т' ? (p.price as number) / 1000 : (p.price as number));
-
-// Подстановки в текстах. Если позиции нет в прайсе (или цена не числом) — «по звонку», чтобы фраза не ломалась.
-const tokens = (s: string) => s
-  .replaceAll('{yards}', String(yards.length))
-  .replaceAll('{hours}', site.hours)
-  .replaceAll('{date}', updatedText)
-  .replace(/\{price:([^}]+)\}/g, (_, n) => { const p = priceOf(n); return p ? `${rub(p.price as number)} ${p.unit}` : 'по звонку'; })
-  .replace(/\{kg:([^}]+)\}/g, (_, n) => { const p = priceOf(n); return p ? `${rub(perKg(p))} ₽/кг` : 'по звонку'; })
-  .replace(/\{mul:([^}:]+):([\d.]+)\}/g, (_, n, k) => { const p = priceOf(n); return p ? `${rub(Math.round(perKg(p) * Number(k)))} ₽` : 'сумму назовём по звонку'; });
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-const rich = (s: string) => esc(tokens(s))
-  .replaceAll('{phone}', `<a class="nowrap" href="${site.phone.href}" data-goal="phone">${site.phone.text}</a>`)
-  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
-const plain = (s: string) => tokens(s).replaceAll('{phone}', site.phone.text).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
-
 const rows = prices.filter((p) => matches(m, p));
 const refRows = (m.prices.ref?.names ?? []).map(priceOf).filter((p: Price | undefined): p is Price => !!p);
 const hasPrices = rows.some((r) => typeof r.price === 'number' && !/свинец/i.test(r.name));
 const faq: string[][] = m.faq;
 const form = m.form;
 const modalId = `${m.slug}-order`;
+
+// Путь: одинаковый в видимой строке и в разметке BreadcrumbList
+const crumbs = [['Главная', '/'], [ACCEPT_TITLE, ACCEPT_HREF], [m.short, path]];
 
 const ld = [
   {
@@ -59,7 +46,7 @@ const ld = [
   },
   {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-    itemListElement: [['Главная', '/'], ['Цены', '/tseny'], [m.nav, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: site.url + p })),
+    itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: site.url + p })),
   },
   {
     '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -87,7 +74,7 @@ const priceCell = (r: Price) => typeof r.price === 'number'
       </div>
       <div class="wrap hero__in">
         <nav class="crumbs" aria-label="Хлебные крошки">
-          <a href="/">Главная</a><a href="/tseny">Цены</a><span aria-current="page">{m.nav}</span>
+          {crumbs.slice(0, -1).map(([name, p]) => <a href={p}>{name}</a>)}<span aria-current="page">{m.short}</span>
         </nav>
         {isPreview && m.draft && <p class="todo todo--hero">{m.draft}</p>}
         <h1 class="hero__title"><span class="hero__title-main">{m.h1}</span></h1>
@@ -276,6 +263,16 @@ const priceCell = (r: Price) => typeof r.price === 'number'
             <a href="/punkty-priema/"><b>Все площадки на карте</b><span>Схема, адреса и телефоны</span></a>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <section class="section section--tight section--concrete" id="eshchyo-sdat">
+      <div class="wrap">
+        <header class="section__head" data-reveal>
+          <h2>Сдаёте что-то ещё?</h2>
+          <p>Привезите всё за один раз: взвесим каждый вид отдельно и посчитаем по своей цене.</p>
+        </header>
+        <MaterialTiles items={neighbours(m)} all />
       </div>
     </section>
   </main>

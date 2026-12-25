@@ -136,8 +136,43 @@ function setDrawer(open) {
   burger.classList.toggle('is-open', open);
 }
 burger?.addEventListener('click', () => setDrawer(drawer.hidden));
-drawer?.addEventListener('click', (e) => { if (e.target.closest('a')) setDrawer(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+
+/* Разделы в меню на телефоне: свёрнуты, раскрываются кнопкой */
+$$('.drawer__toggle').forEach((btn) => btn.addEventListener('click', () => {
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', String(open));
+  document.getElementById(btn.getAttribute('aria-controls')).hidden = !open;
+}));
+
+/* Выпадающие разделы меню на компьютере: мышью — при наведении, с клавиатуры и пальцем — кнопкой-стрелкой.
+   Закрываются по Escape, при уходе фокуса и после перехода по ссылке. */
+const navGroups = $$('[data-nav-group]');
+const setGroup = (group, open) => {
+  if (open) navGroups.forEach((g) => g !== group && setGroup(g, false));
+  group.classList.toggle('is-open', open);
+  $('.nav__toggle', group).setAttribute('aria-expanded', String(open));
+};
+navGroups.forEach((group) => {
+  const toggle = $('.nav__toggle', group);
+  let hovered = false;
+  group.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovered = true; setGroup(group, true); } });
+  group.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovered = false; setGroup(group, false); } });
+  // Под курсором список уже открыт наведением — щелчок мышью его не закрывает (detail = 0 у нажатия с клавиатуры)
+  toggle.addEventListener('click', (e) => setGroup(group, (hovered && e.detail > 0) || !group.classList.contains('is-open')));
+  group.addEventListener('focusout', (e) => { if (!hovered && !group.contains(e.relatedTarget)) setGroup(group, false); });
+  group.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !group.classList.contains('is-open')) return;
+    if ($('.nav__sub', group).contains(document.activeElement)) toggle.focus();
+    setGroup(group, false);
+  });
+});
+/* true — раньше обработчика «/#…» на главной, который останавливает остальные */
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-nav-group] a')) navGroups.forEach((g) => setGroup(g, false));
+  else if (!e.target.closest('[data-nav-group]')) navGroups.forEach((g) => setGroup(g, false));
+  if (e.target.closest('#drawer a')) setDrawer(false);
+}, true);
 
 /* Ссылки вида /#uslugi на главной просто прокручивают страницу */
 const isHome = ['home', 'v2'].includes(document.body.dataset.page);
