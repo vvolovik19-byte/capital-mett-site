@@ -3,7 +3,7 @@
 // Поля для меню, подвала и плиток: group — раздел (см. groupTitles), short — короткая подпись («Медь»).
 // Страница с полем draft собирается только в превью и не попадает в меню, подвал и карту сайта.
 import raw from './materials.json';
-import { perKg, prices, rub, type Price } from './prices';
+import { FERROUS, perKg, prices, rub, type Price } from './prices';
 
 export type Material = (typeof raw)[number] & { draft?: string; match: { re?: string; category?: string } };
 
@@ -33,12 +33,14 @@ export const materialHref = (p: Price) => {
 export const ACCEPT_TITLE = 'Что принимаем';
 export const ACCEPT_HREF = '/#chto-prinimaem';
 
-// Цена на плитке: разброс цен позиций этой страницы в ₽/кг, например «80–175 ₽/кг». Цен числом нет — «договорная».
+// Цена на плитке: разброс цен позиций этой страницы, например «80–175 ₽/кг». Чёрный лом — в ₽/т. Цен числом нет — «договорная».
 const range = (rows: Price[]) => {
-  const n = rows.filter((p) => typeof p.price === 'number').map(perKg);
-  if (!n.length) return 'договорная';
+  const nums = rows.filter((p) => typeof p.price === 'number');
+  if (!nums.length) return 'договорная';
+  const tonnes = nums.every((p) => p.category === FERROUS);
+  const n = nums.map((p) => perKg(p) * (tonnes ? 1000 : 1));
   const [min, max] = [rub(Math.min(...n)), rub(Math.max(...n))];
-  return `${min === max ? min : `${min}–${max}`} ₽/кг`;
+  return `${min === max ? min : `${min}–${max}`} ${tonnes ? '₽/т' : '₽/кг'}`;
 };
 
 export type Tile = { slug: string; group: string; href: string; text: string; price: string };

@@ -15,7 +15,7 @@ import Footer from '../components/Footer.astro';
 import site from '../data/site.json';
 import yards from '../data/yards.json';
 import { route } from '../data/map';
-import { prices, perKg, rub, updatedText, updatedISO, type Price } from '../data/prices';
+import { prices, kgHint, rub, updatedText, updatedISO, type Price } from '../data/prices';
 import { materials, matches, neighbours, ACCEPT_HREF, ACCEPT_TITLE, type Material } from '../data/materials';
 import { esc, plain, priceOf, rich } from '../data/text';
 
@@ -55,7 +55,7 @@ const ld = [
 ];
 
 const priceCell = (r: Price) => typeof r.price === 'number'
-  ? `<b>${rub(r.price)}</b> ${r.unit}${r.unit === '₽/т' ? `<small>${rub(perKg(r))} ₽/кг</small>` : ''}`
+  ? `<b>${rub(r.price)}</b> ${r.unit}${kgHint(r) && `<small>${kgHint(r)}</small>`}`
   : r.price === 'договорная' ? `<a href="${site.phone.href}" data-goal="phone">договорная</a>` : esc(String(r.price));
 ---
 <Base page="material" path={path} title={m.title} description={m.description} extraLd={ld} noindex={Boolean(m.draft)}>
