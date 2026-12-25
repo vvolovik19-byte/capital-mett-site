@@ -25,6 +25,9 @@ export const categoryName = (c: string) => (calc.categoryNames as Record<string,
 export const rub = (n: number) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(n);
 // Цена в пересчёте на килограмм (в Excel чёрный лом и макулатура — за тонну)
 export const perKg = (p: Price) => (p.unit === '₽/т' ? (p.price as number) / 1000 : (p.price as number));
+// Мелкая подпись «₽/кг» под ценой за тонну — только у макулатуры. Чёрный лом показываем в тоннах (решение VV, 25.12.2026).
+export const FERROUS = 'Чёрный металлолом';
+export const kgHint = (p: Price) => (p.unit === '₽/т' && p.category !== FERROUS ? `${rub(perKg(p))} ₽/кг` : '');
 export const updatedText = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
   .format(new Date(raw.updated + 'T12:00:00')).replace(' г.', '');
 export const updatedISO = raw.updated;

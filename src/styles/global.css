@@ -190,6 +190,10 @@ h3 { font-size: 1.0625rem; line-height: 1.3; }
 .section__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px 48px; align-items: end; margin-bottom: clamp(28px, 4vw, 56px); }
 .section__head p { color: var(--ink-2); max-width: 46ch; }
 
+/* Первый блок после верхнего экрана — на всех страницах без большого пустого поля сверху */
+:is(.hero, .terms) + .section { padding-top: clamp(28px, 3.4vw, 44px); }
+:is(.hero, .terms) + .section .section__head { align-items: start; margin-bottom: clamp(20px, 2.6vw, 36px); }
+
 /* Услуги */
 .services { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--graphite); }
 .service { display: flex; flex-direction: column; gap: 14px; padding: 28px 24px 32px; border-left: 1px solid var(--line); min-height: 320px; transition: background-color 0.2s; }
