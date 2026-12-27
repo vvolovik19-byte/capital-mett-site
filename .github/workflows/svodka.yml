@@ -1,0 +1,36 @@
+# Закрытая служебная страница (папка svodka/): вход по паролю, содержимое зашифровано.
+# Выкладывается отдельно от сайта и только на тестовый адрес: в сборку, карту сайта и превью не попадает.
+# Обновляется сама, когда в main меняется svodka/index.html. Вручную — кнопкой Run workflow.
+name: Служебная страница
+
+on:
+  push:
+    branches: [main]
+    paths: ['svodka/**', '.github/workflows/svodka.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: svodka
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Выложить по FTP
+        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./svodka/
+          server-dir: ./svodka-r9sc3n/
+          timeout: 120000

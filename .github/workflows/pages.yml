@@ -8,6 +8,7 @@ name: Превью на GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore: ['svodka/**', 'scripts/svodka/**', '.github/workflows/svodka.yml'] # закрытая страница выкладывается отдельно
   workflow_dispatch:
 
 permissions:
