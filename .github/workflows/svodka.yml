@@ -23,14 +23,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      # Два файла, поэтому обычный curl: FTP-Deploy-Action на пустой папке этого сервера обрывает соединение.
+      # Загружает только в папку страницы, остальное на хостинге не трогает.
       - name: Выложить по FTP
-        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
-        with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: loose
-          local-dir: ./svodka/
-          server-dir: ./svodka-r9sc3n/
-          timeout: 120000
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          umask 077
+          printf 'machine %s login %s password %s\n' "$FTP_HOST" "$FTP_USER" "$FTP_PASSWORD" > "$RUNNER_TEMP/netrc"
+          # --insecure: сертификат FTP-сервера RU-CENTER выписан на другое имя; шифрование остаётся (как в site.yml)
+          for f in .htaccess index.html; do
+            curl -sS --netrc-file "$RUNNER_TEMP/netrc" --ssl-reqd --insecure --ftp-create-dirs \
+              --connect-timeout 30 --max-time 180 --retry 5 --retry-delay 5 --retry-all-errors \
+              -T "svodka/$f" "ftp://$FTP_HOST/svodka-r9sc3n/$f"
+            echo "загружен $f"
+          done
+          curl -sS --netrc-file "$RUNNER_TEMP/netrc" --ssl-reqd --insecure --retry 3 --retry-all-errors \
+            "ftp://$FTP_HOST/svodka-r9sc3n/index.html" | cmp - svodka/index.html && echo "на хостинге та же версия"
+          rm -f "$RUNNER_TEMP/netrc"
