@@ -1,0 +1,10 @@
+Options -Indexes
+DirectoryIndex index.html
+RewriteEngine On
+# Страница живёт только на тестовом адресе. На любом другом домене — «не найдено».
+RewriteCond %{HTTP_HOST} !^test\. [NC]
+RewriteRule ^ - [R=404,L]
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+  Header set Cache-Control "no-store"
+</IfModule>

@@ -10,6 +10,7 @@ name: Сайт и цены
 on:
   push:
     branches: [main]
+    paths-ignore: ['svodka/**', 'scripts/svodka/**', '.github/workflows/svodka.yml'] # закрытая страница выкладывается отдельно
   schedule:
     - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
