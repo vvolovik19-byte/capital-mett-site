@@ -1,5 +1,7 @@
 # Адреса без .html: /tseny, /punkty-priema/istra
 Options -MultiViews
+# Главная — всегда index.html, даже если рядом остался index.php от Joomla
+DirectoryIndex index.html
 RewriteEngine On
 
 # Страница «не найдено» в стиле сайта (src/pages/404.astro)
@@ -10,18 +12,54 @@ ErrorDocument 404 /404.html
   Require all denied
 </Files>
 
-# 301 со старых адресов услуг. Страницы районов вывоза ведут на общую страницу самовывоза;
-# остальные старые адреса районов добавлять сюда же, по строке на адрес.
-RewriteRule ^uslugi/samovyvoz-orig(\.html)?/?$ /uslugi/samovyvoz [R=301,L]
-RewriteRule ^vyvoz-metalloloma-szao-sao(\.html)?/?$ /uslugi/samovyvoz [R=301,L]
+# ===== Один адрес сайта и старые адреса =====
+# Главный адрес — https://capital-mett.com. Сервер RU-CENTER стоит за прокси и в редиректах сам подставляет http://,
+# поэтому на основном домене пишем адрес целиком (переменная SITE).
+# На тестовом адресе (test.…) SITE пустая: редиректы остаются внутри него, https не включается (сертификата там нет).
+RewriteCond %{HTTP_HOST} ^(www\.)?capital-mett\.com$ [NC]
+RewriteRule ^ - [E=SITE:https://capital-mett.com]
 
+# Старые адреса → новые. Новый старый адрес добавлять сюда же, по строке на адрес.
+# QSD отбрасывает параметры Joomla (?option=…) там, где они не нужны.
+RewriteRule ^uslugi/samovyvoz-orig(\.html)?/?$ %{ENV:SITE}/uslugi/samovyvoz [R=301,L]
+RewriteRule ^(samovivoz|vyvoz-metalloloma-[a-z-]+)(\.html)?/?$ %{ENV:SITE}/uslugi/samovyvoz [R=301,L]
+RewriteRule ^arenda-tekhniki-i-oborudovaniya(\.html)?/?$ %{ENV:SITE}/uslugi/arenda-tekhniki-i-oborudovaniya [R=301,L]
+RewriteRule ^tceny/sdat-cherniy-metall(\.html)?/?$ %{ENV:SITE}/priem-chermeta [R=301,L]
+RewriteRule ^tceny(/.*)?$ %{ENV:SITE}/tseny [R=301,L]
+# Список площадок открывается со слешем на конце
+RewriteRule ^punkty-priema(-metalloloma(\.html)?/?)?$ %{ENV:SITE}/punkty-priema/ [R=301,L]
+RewriteRule ^(politika-personalnyh-dannyh|privacy-policy)(\.html)?/?$ %{ENV:SITE}/politika [R=301,L]
+RewriteRule ^soglasie-na-obrabotku(\.html)?/?$ %{ENV:SITE}/soglasie [R=301,L]
+RewriteRule ^(partnery|vakansii-0)(\.html)?/?$ %{ENV:SITE}/about [R=301,L]
+# Карта сайта старой Joomla: её адрес указан в прежнем robots.txt
+RewriteRule ^component/osmap/?$ %{ENV:SITE}/sitemap.xml [R=301,L,QSD]
+# /index.php и /index.php/tseny → / и /tseny
+RewriteCond %{THE_REQUEST} \s/+index\.php[\s/?] [NC]
+RewriteRule ^index\.php(?:/(.*))?$ %{ENV:SITE}/$1 [R=301,L,QSD]
+# /tseny.html → /tseny
 RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
-RewriteRule ^ /%1 [R=301,L]
+RewriteRule ^ %{ENV:SITE}/%1 [R=301,L]
+
+# www → без www. REDIRECT_STATUS пуст только у запроса самого посетителя, а не у внутренней подстановки .html ниже.
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{HTTP_HOST} ^www\.capital-mett\.com$ [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://capital-mett.com%{REQUEST_URI} [R=301,L]
+
+# http → https. Первая проверка — из справки RU-CENTER, две другие страхуют от бесконечного редиректа:
+# если хоть одна говорит «уже https», ничего не делаем. /.well-known/ нужен для продления сертификата.
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{HTTP_HOST} ^capital-mett\.com$ [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{ENV:HTTPS} !on [NC]
+RewriteCond %{HTTPS} !on [NC]
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteRule ^ https://capital-mett.com%{REQUEST_URI} [R=301,L]
+
+# Показываем страницу .html по адресу без расширения
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
-
-# Остальные 301-редиректы со старых адресов добавим перед переключением домена
 
 # ===== Скорость: сжатие и кэш =====
 # Сжимаем текстовые файлы при отдаче (если модуль есть на хостинге — RU-CENTER его поддерживает)

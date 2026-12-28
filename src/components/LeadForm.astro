@@ -8,13 +8,14 @@ const { id, variant = 'call', submit, goal, service } = Astro.props;
 const address = { order: 'Адрес объекта', estimate: 'Адрес объекта', rent: 'Адрес подачи' }[variant as string];
 const what = { call: 'Что сдаёте (необязательно)', order: 'Что и сколько вывозим', estimate: 'Что нужно демонтировать' }[variant as string];
 ---
+<!-- ym-disable-keys: Вебвизор не записывает, что человек вводит в эти поля (персональные данные) -->
 <form class="form" id={id} action="/api/zayavka.php" method="post" data-form={variant} data-form-goal={goal} novalidate>
   <input type="hidden" name="form" value={variant} />
   {service && <input type="hidden" name="service" value={service} />}
   <!-- Ловушка для спам-ботов: поле скрыто от людей, заполнивших его обработчик отбрасывает -->
   <label class="hp" aria-hidden="true">Сайт <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
-  <label class="field"><span>Имя</span><input id={`${id}-name`} name="name" type="text" autocomplete="name" /></label>
-  <label class="field"><span>Телефон</span><input id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7" required /></label>
+  <label class="field"><span>Имя</span><input class="ym-disable-keys" id={`${id}-name`} name="name" type="text" autocomplete="name" /></label>
+  <label class="field"><span>Телефон</span><input class="ym-disable-keys" id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7" required /></label>
   {variant === 'rent' && (
     <div class="form__row">
       <label class="field"><span>Машина</span>
@@ -26,10 +27,10 @@ const what = { call: 'Что сдаёте (необязательно)', order: 
     </div>
   )}
   {address && (
-    <label class="field"><span>{address}</span><input id={`${id}-address`} name="address" type="text" autocomplete="street-address" /></label>
+    <label class="field"><span>{address}</span><input class="ym-disable-keys" id={`${id}-address`} name="address" type="text" autocomplete="street-address" /></label>
   )}
   {what && (
-    <label class="field"><span>{what}</span><input id={`${id}-what`} name="what" type="text" /></label>
+    <label class="field"><span>{what}</span><input class="ym-disable-keys" id={`${id}-what`} name="what" type="text" /></label>
   )}
   <!-- Согласие — отдельная галочка (ч. 1 ст. 9 152-ФЗ в ред. 156-ФЗ), не отмечена по умолчанию; ссылки в новой вкладке, чтобы не терялись введённые данные -->
   <label class="check"><input id={`${id}-agree`} name="agree" type="checkbox" required /><span>Даю <a href="/soglasie" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span></label>
