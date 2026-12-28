@@ -22,6 +22,9 @@ const pvPages = [
 const pvRoutes = JSON.stringify(Object.fromEntries(pvPages.filter((p) => p.url).map((p) => [p.href, p.url])));
 const canonical = new URL(path, site.url).href;
 const isPreview = Boolean(import.meta.env.PUBLIC_PREVIEW);
+// Метрика работает только на настоящем сайте: на тестовом адресе и в превью наши собственные заходы портили бы статистику.
+// Включится сама, когда перед запуском уберут переменную SITE_NOINDEX.
+const metrika = !import.meta.env.SITE_NOINDEX && !isPreview;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -73,7 +76,15 @@ const jsonLd = {
     <script is:inline>document.documentElement.classList.add('js')</script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     {extraLd.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
-    <!-- Яндекс Метрика (счётчик 87324352, с Вебвизором) подключается здесь перед запуском. -->
+    {metrika && (
+      <script is:inline define:vars={{ metrikaId: site.metrikaId }}>
+        /* Яндекс Метрика. webvisor: true нужен, чтобы Вебвизор записывал визиты */
+        (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+        (window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+        ym(metrikaId,'init',{webvisor:true,clickmap:true,trackLinks:true,accurateTrackBounce:true});
+      </script>
+    )}
   </head>
   <body data-page={page} data-preview={isPreview ? '' : undefined} data-path={isPreview ? path : undefined} data-routes={isPreview ? pvRoutes : undefined}>
     {isPreview && (
@@ -83,6 +94,7 @@ const jsonLd = {
         <button type="button" data-phone-view>Показать как на телефоне</button>
       </div>
     )}
+    {metrika && <noscript><div><img src={`https://mc.yandex.ru/watch/${site.metrikaId}`} style="position:absolute;left:-9999px" alt="" /></div></noscript>}
     <a class="skip" href="#main">К содержанию</a>
     <slot />
     <div class="toast" role="status" aria-live="polite" hidden></div>
